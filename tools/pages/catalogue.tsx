@@ -7,6 +7,7 @@ export type Entry = {
   description: Record<Language, string>;
   version: string;
   versions: string[];
+  demos: string[];
   demo: boolean;
 };
 
@@ -39,10 +40,10 @@ function Script({ entry, lang }: { entry: Entry; lang: Language }) {
     </div>
     <p className="description">{description[lang]}</p>
     <div className="flex flex-wrap gap-3 actions">
-      {demo && <Button asChild size="lg"><a href={prefix + slug + "-demo.html"}>
+      {demo && <Button asChild size="lg"><a data-demo="" href={prefix + slug + "-demo.html"}>
         <Icon name="play" />{ro ? "Încearcă demo-ul" : "Try demo"}
       </a></Button>}
-      <Button asChild size="lg" variant="outline"><a href={prefix + file} download={file}>
+      <Button asChild size="lg" variant="outline"><a data-download="" href={prefix + file} download={file}>
         <Icon name="download" />{ro ? "Descarcă .js" : "Download .js"}
       </a></Button>
     </div>
@@ -51,19 +52,19 @@ function Script({ entry, lang }: { entry: Entry; lang: Language }) {
         <label htmlFor={slug + "-url"}>{ro ? "Link direct la script" : "Direct script link"}</label>
         <select aria-label={ro ? "Versiune" : "Version"} defaultValue={prefix + file}>
           <option value={prefix + file}>{ro ? "Ultima versiune" : "Latest version"}</option>
-          {versions.map(v => <option key={v} value={prefix + "releases/" + slug + "/" + v + "/" + file}>v{v}</option>)}
+          {versions.map(v => <option key={v} data-version={v} data-demo={entry.demos.includes(v)} value={prefix + "releases/" + slug + "/" + v + "/" + file}>v{v}</option>)}
         </select>
       </div>
       <div className="url">
-        <input id={slug + "-url"} readOnly spellCheck={false} value={"https://micovi.github.io/tw/" + file} />
+        <textarea rows={1} id={slug + "-url"} readOnly spellCheck={false} value={"https://micovi.github.io/tw/" + file} />
         <Button type="button" variant="secondary"><Icon name="copy" />{ro ? "Copiază" : "Copy"}</Button>
       </div>
       <span role="status" aria-live="polite" />
     </div>
     <nav className="resources" aria-label={name}>
       <a href={manual}>{ro ? "Ghid" : "Guide"}</a>
-      <a href={release}>{ro ? "Fișierele versiunii" : "Release files"}</a>
-      <a href={prefix + file + ".sha256"} download>{ro ? "Sumă SHA-256" : "SHA-256"}</a>
+      <a data-release="" href={release}>{ro ? "Fișierele versiunii" : "Release files"}</a>
+      <a data-hash="" href={prefix + file + ".sha256"} download>{ro ? "Sumă SHA-256" : "SHA-256"}</a>
     </nav>
   </article>;
 }
@@ -77,10 +78,10 @@ export function Catalogue({ entries, lang }: { entries: Entry[]; lang: Language 
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>{title + " · micovi"}</title>
-      <link rel="stylesheet" href={prefix + "site.css"} />
+      <link rel="stylesheet" href={prefix + "site.css?v=2"} />
       <link rel="alternate" hrefLang="ro" href={prefix + "ro/"} />
       <link rel="alternate" hrefLang="en" href={prefix} />
-      <script src={prefix + "site.js"} defer />
+      <script src={prefix + "site.js?v=2"} defer />
     </head>
     <body>
       <header>

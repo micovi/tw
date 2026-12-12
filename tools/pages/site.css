@@ -28,7 +28,8 @@ h2 { font-size:1.45rem; font-weight:680; line-height:1.25; }
 label { font-weight:650; }
 select { padding:.4rem 0 .4rem .3rem; color:#4e6339; font-weight:600; max-width:52%; cursor:pointer; }
 .url { margin-top:.35rem; gap:.6rem; }
-.url input { min-width:0; flex:1; height:2.65rem; padding:0 .75rem; color:#493718; background:#faf6ec; border:1px solid #d7c8aa; border-radius:6px; font: .875rem ui-monospace,monospace; }
+.url textarea { min-width:0; flex:1; display:block; min-height:2.65rem; padding:.63rem .75rem; resize:none; overflow:hidden; overflow-wrap:anywhere; color:#493718; background:#faf6ec; border:1px solid #d7c8aa; border-radius:6px; font: .875rem/1.4 ui-monospace,monospace; }
+.actions [hidden] { display:none; }
 .url button { background:#e4ead5; color:#264719; }
 .url button:hover { background:#d2dfb8; }
 [role=status] { display:block; min-height:1.65rem; padding-top:.2rem; color:#315d20; text-align:right; }
@@ -45,7 +46,7 @@ footer a { gap:.15rem; }
   header { padding:1rem 0; }
   .actions a { flex:1; padding-inline:.65rem; }
   .url { align-items:stretch; flex-direction:column; }
-  .url input { flex:none; width:100%; font-size:.8rem; }
+  .url textarea { flex:none; width:100%; font-size:.8rem; }
   [role=status] { text-align:center; }
   .resources { gap:.6rem 1rem; }
 }

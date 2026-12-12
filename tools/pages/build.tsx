@@ -15,15 +15,17 @@ for (const manifest of manifests) {
   const versions = versionsFor(slug, releases);
   if (!versions.length) continue;
   const latest = versions[0];
+  const demos: string[] = [];
   for (const release of versions) {
     const files = fetchFiles(slug, release);
+    if (files.has(slug + "-demo.html")) demos.push(release.version);
     for (const [file, bytes] of files) {
       await Bun.write(out + "/releases/" + slug + "/" + release.version + "/" + file, bytes);
       if (latest === release) await Bun.write(out + "/" + file, bytes);
     }
     if (latest === release) entries.push({
       slug, name: info.name, description: info.description, version: latest.version,
-      demo: files.has(slug + "-demo.html"), versions: versions.map(v => v.version),
+      demo: files.has(slug + "-demo.html"), demos, versions: versions.map(v => v.version),
     });
   }
 }

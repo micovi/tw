@@ -1,3 +1,4 @@
+import { Window } from "happy-dom";
 import { test, expect } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Catalogue } from "./catalogue";
@@ -30,7 +31,7 @@ test("both languages include the demo, a direct link and pinned versions", () =>
     const prefix = lang === "en" ? "./" : "../";
     const html = renderToStaticMarkup(<Catalogue lang={lang} entries={[{
       slug: "example", name: "Example", version: "2.0.0", versions: ["2.0.0", "1.0.0"],
-      demo: true, description: { en: "English intro", ro: "Descriere" },
+      demo: true, demos: ["2.0.0"], description: { en: "English intro", ro: "Descriere" },
     }]} />);
     expect(html).toContain(lang === "en" ? "English intro" : "Descriere");
     expect(html).not.toContain("<title></title>");
@@ -38,4 +39,36 @@ test("both languages include the demo, a direct link and pinned versions", () =>
     expect(html).toContain("https://micovi.github.io/tw/example.js");
     expect(html).toContain(prefix + "releases/example/1.0.0/example.js");
   }
+});
+
+test("choosing an older release updates copy, download and digest and hides a missing demo", async () => {
+  const base = "https://micovi.github.io/tw/";
+  const w = new Window({ url: base + "ro/", settings: { disableCSSFileLoading: true, disableJavaScriptFileLoading: true } });
+  try {
+    const html = renderToStaticMarkup(<Catalogue lang="ro" entries={[{
+      slug: "example", name: "Example", version: "2.0.0", versions: ["2.0.0", "1.0.0"],
+      demo: true, demos: ["2.0.0"], description: { en: "English intro", ro: "Descriere" },
+    }]} />);
+    const doc = w.document as unknown as Document;
+    doc.documentElement.lang = "ro";
+    doc.body.innerHTML = html.split("<body>")[1].split("</body>")[0];
+    let copied = "";
+    Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async (text: string) => { copied = text; } } });
+    w.eval(await Bun.file(import.meta.dir + "/site.js").text());
+    const select = doc.querySelector("select")!;
+    const choose = (index: number) => {
+      select.value = select.options[index].value;
+      select.dispatchEvent(new w.Event("change") as unknown as Event);
+      doc.querySelector("button")!.click();
+    };
+    choose(2);
+    const pinned = base + "releases/example/1.0.0/example.js";
+    expect(copied).toBe(pinned);
+    expect(doc.querySelector<HTMLAnchorElement>("[data-download]")?.href).toBe(pinned);
+    expect(doc.querySelector<HTMLAnchorElement>("[data-hash]")?.href).toBe(pinned + ".sha256");
+    expect(doc.querySelector<HTMLAnchorElement>("a[data-demo]")?.hidden).toBe(true);
+    choose(0);
+    expect(copied).toBe(base + "example.js");
+    expect(doc.querySelector<HTMLAnchorElement>("a[data-demo]")?.hidden).toBe(false);
+  } finally { await w.happyDOM.close(); }
 });
