@@ -40,7 +40,7 @@ test("the English catalogue includes the demo and direct and pinned links", () =
   expect(html).toContain("./releases/example/1.0.0/example.js");
 });
 
-test("copies the exact jQuery command or URL for the selected release", async () => {
+test("copies the exact jQuery command for the selected release", async () => {
   const base = "https://micovi.github.io/tw/";
   const w = new Window({ url: base, settings: { disableCSSFileLoading: true, disableJavaScriptFileLoading: true } });
   try {
@@ -54,7 +54,7 @@ test("copies the exact jQuery command or URL for the selected release", async ()
     w.eval(await Bun.file(import.meta.dir + "/site.js").text());
     const select = doc.querySelector("select")!;
     const command = doc.querySelector<HTMLButtonElement>("[data-copy=command]")!;
-    const link = doc.querySelector<HTMLButtonElement>("[data-copy=url]")!;
+    expect(doc.querySelectorAll("[data-copy]")).toHaveLength(1);
     for (const index of [0, 2, 1, 0]) {
       select.value = select.options[index].value;
       select.dispatchEvent(new w.Event("change") as unknown as Event);
@@ -62,19 +62,16 @@ test("copies the exact jQuery command or URL for the selected release", async ()
       const url = base + (index ? "releases/example/" + version + "/" : "") + "example.js";
       command.click();
       expect(copied).toBe('$.getScript("' + url + '");');
-      link.click();
-      expect(copied).toBe(url);
       expect(doc.querySelector<HTMLAnchorElement>("[data-direct]")?.href).toBe(url);
       expect(doc.querySelector<HTMLAnchorElement>("[data-hash]")?.href).toBe(url + ".sha256");
       expect(doc.querySelector("[data-release]")?.textContent).toBe("v" + version);
       expect(doc.querySelector<HTMLAnchorElement>("a[data-demo]")?.hidden).toBe(index === 2);
       await Bun.sleep(0);
+      expect(doc.querySelector("[role=status]")?.textContent).toBe("Command copied");
     }
     clipboard.writeText = async () => { throw Error("Permission denied"); };
-    for (const button of [command, link]) {
-      button.click();
-      await Bun.sleep(0);
-      expect(w.getSelection()?.toString()).toBe(button === command ? '$.getScript("' + base + 'example.js");' : base + "example.js");
-    }
+    command.click();
+    await Bun.sleep(0);
+    expect(w.getSelection()?.toString()).toBe('$.getScript("' + base + 'example.js");');
   } finally { await w.happyDOM.close(); }
 });

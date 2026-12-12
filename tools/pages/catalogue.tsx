@@ -15,7 +15,6 @@ const icons = {
   tower: "M4 3v6l2 2-1 10h14l-1-10 2-2V3h-4v3h-2V3h-4v3H8V3H4ZM6 11h12M10 21v-4a2 2 0 0 1 4 0v4",
   open: "M6 18 18 6M6 6h12v12",
   play: "M6 4v16l13-8Z",
-  link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
   copy: "M9 9h12v12H9zM5 15H3V3h12v2",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.5",
 };
@@ -49,9 +48,6 @@ function Script({ entry }: { entry: Entry }) {
         <Button type="button" data-copy="command" size="lg">
           <Icon name="copy" />Copy command
         </Button>
-        <Button type="button" data-copy="url" size="lg" variant="outline">
-          <Icon name="link" />Copy link
-        </Button>
         {demo && <Button asChild size="lg" variant="ghost"><a data-demo="" href={"./" + slug + "-demo.html"}>
           <Icon name="play" />Try demo
         </a></Button>}
@@ -73,8 +69,8 @@ export function Catalogue({ entries }: { entries: Entry[] }) {
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>{title + " · micovi"}</title>
-      <link rel="stylesheet" href="./site.css?v=4" />
-      <script src="./site.js?v=4" defer />
+      <link rel="stylesheet" href="./site.css?v=5" />
+      <script src="./site.js?v=5" defer />
     </head>
     <body>
       <header>
@@ -85,7 +81,7 @@ export function Catalogue({ entries }: { entries: Entry[] }) {
         {entries.map(entry => <Script key={entry.slug} entry={entry} />)}
         <aside>
           <Icon name="info" />
-          <p>The demo uses sample data. This script has no approval for in-game use yet.{" "}
+          <p>This script has no approval for in-game use yet.{" "}
             <a href="https://www.tribalwars.net/page/rules">
               Game rules
             </a>

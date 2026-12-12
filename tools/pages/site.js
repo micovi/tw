@@ -26,24 +26,21 @@ for (const group of document.querySelectorAll("[data-links]")) {
   }
   update();
   version.addEventListener("change", update);
-  for (const button of group.querySelectorAll("[data-copy]")) {
-    const isUrl = button.dataset.copy === "url";
-    const source = isUrl ? url : command;
-    button.addEventListener("click", async () => {
-      clearTimeout(timer);
-      try {
-        await navigator.clipboard.writeText(source.textContent);
-        status.textContent = isUrl ? "Link copied" : "Command copied";
-        timer = setTimeout(() => { status.textContent = ""; }, 3000);
-      } catch {
-        command.focus();
-        const range = document.createRange();
-        range.selectNodeContents(source);
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-        status.textContent = "Press Ctrl+C or ⌘C to copy.";
-      }
-    });
-  }
+  const button = group.querySelector("[data-copy=command]");
+  button.addEventListener("click", async () => {
+    clearTimeout(timer);
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      status.textContent = "Command copied";
+      timer = setTimeout(() => { status.textContent = ""; }, 3000);
+    } catch {
+      command.focus();
+      const range = document.createRange();
+      range.selectNodeContents(command);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = "Press Ctrl+C or ⌘C to copy.";
+    }
+  });
 }
