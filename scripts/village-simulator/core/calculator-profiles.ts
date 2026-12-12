@@ -1,4 +1,3 @@
-import { t } from "./calculator-language";
 import {
   BUILDING_IDS, UNIT_IDS, BONUS_IDS, maxBonus, MAX_UNITS, buildingLevels,
   type CalculatorWorld, type Simulation,
@@ -8,15 +7,15 @@ export const MAX_PROFILE_NAME = 80;
 
 export function profileName(input: string) {
   const name = input.trim();
-  if (!name || name.length > MAX_PROFILE_NAME || /[,\r\n]/.test(name)) throw Error(t("Alege un nume de maximum 80 de caractere, fără virgulă."));
+  if (!name || name.length > MAX_PROFILE_NAME || /[,\r\n]/.test(name)) throw Error("Choose a name of up to 80 characters without commas.");
   return name;
 }
 
 export function copyName(source: string, profiles: SavedProfile[]) {
   const taken = new Set(profiles.map(p => p.name));
-  const base = source.replace(/ \((?:copie|copy)(?: \d+)?\)$/, "");
+  const base = source.replace(/ \(copy(?: \d+)?\)$/, "");
   for (let i = 1; ; i++) {
-    const suffix = " (" + t("copie") + (i === 1 ? "" : " " + i) + ")";
+    const suffix = " (copy" + (i === 1 ? "" : " " + i) + ")";
     const name = base.slice(0, MAX_PROFILE_NAME - suffix.length).replace(/[\uD800-\uDBFF]$/, "").trimEnd() + suffix;
     if (!taken.has(name)) return name;
   }
@@ -35,7 +34,7 @@ export function exportProfile(name: string, plan: Simulation) {
 export function importProfile(text: string, world: CalculatorWorld): { name: string; plan: Simulation } {
   const code = text.trim();
   const comma = code.lastIndexOf(",");
-  const invalid = Error(t("Cod de profil invalid. Verifică dacă l-ai copiat integral."));
+  const invalid = Error("Invalid profile code. Make sure you copied the whole code.");
   if (comma < 1 || code.length > 4096) throw invalid;
   const name = profileName(code.slice(0, comma));
   let values: unknown;

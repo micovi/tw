@@ -19,12 +19,11 @@ const html = `<!doctype html>
 <body>
   <main>
     <h1>Village Simulator</h1>
-    <button id="open">Open simulator / Deschide calculatorul</button>
+    <button id="open">Open simulator</button>
   </main>
-  <footer>Demo · Synthetic data / Date fictive</footer>
+  <footer>Demo · Synthetic data</footer>
   <script>
-    const locale = /^ro/i.test(navigator.language) ? "ro_RO" : "en_DK";
-    const game_data = window.game_data = { ...${JSON.stringify(metadata("en_DK"))}, locale };
+    const game_data = window.game_data = ${JSON.stringify(metadata("en_DK"))};
     window.TribalWars = { get(screen, query, done) { done({ unit_data: ${JSON.stringify(prices)} }); } };
     const fixtures = ${JSON.stringify(responses)};
     window.fetch = async path => {

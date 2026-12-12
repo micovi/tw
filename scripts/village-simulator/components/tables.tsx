@@ -1,4 +1,3 @@
-import { t } from "../core/calculator-language";
 import type { ReactNode } from "react";
 import { NumberSetting } from "../../../shared/number-setting";
 import { Button } from "../../../shared/ui/button";
@@ -16,7 +15,7 @@ function RowName({ icon, label, requires }: { icon: ReactNode; label: string; re
       <div>
         {label}
         {requires && <small className="mt-0.5 block text-[11px] leading-tight font-normal text-[#844315]">
-          {t("Necesită")} {requires}
+          Requires {requires}
         </small>}
       </div>
     </div>
@@ -27,9 +26,9 @@ function LevelInput({ building: b, onChange }: {
   building: VillageEstimate["buildings"][number]; onChange: (level: number) => void;
 }) {
   const disabled = !!b.requires && b.level === 0;
-  const name = t(BUILDINGS[b.id]);
+  const name = BUILDINGS[b.id];
   function step(delta: -1 | 1) {
-    const action = delta === 1 ? t("Crește nivelul") : t("Scade nivelul");
+    const action = delta === 1 ? "Increase level" : "Decrease level";
     return <Button variant="ghost" size="icon" className="h-7 w-6 shrink-0 rounded-none text-[#684213] disabled:opacity-40"
       disabled={disabled || b.level + delta < b.min || b.level + delta > b.max}
       aria-label={action + " · " + name} onClick={() => onChange(b.level + delta)}>
@@ -49,17 +48,17 @@ function LevelInput({ building: b, onChange }: {
 export function BuildingTable({ result, onChange }: {
   result: VillageEstimate; onChange: (levels: Levels) => void;
 }) {
-  return <table className="calc-table" aria-label={t("Clădiri")}>
+  return <table className="calc-table" aria-label="Buildings">
     <thead><tr>
-      <th scope="col">{t("Clădire")}</th><th scope="col" className="text-center">{t("Nivel")}</th>
-      <ResourceHeaders /><th scope="col" title={t("Populație")}>Pop.</th><th scope="col">{t("Puncte")}</th>
+      <th scope="col">Building</th><th scope="col" className="text-center">Level</th>
+      <ResourceHeaders /><th scope="col" title="Population">Pop.</th><th scope="col">Points</th>
     </tr></thead>
     <tbody>{result.buildings.map(b => <tr key={b.id}>
-      <RowName icon={<GameIcon building={b.id} size={22} />} label={t(BUILDINGS[b.id])} requires={b.requires} />
+      <RowName icon={<GameIcon building={b.id} size={22} />} label={BUILDINGS[b.id]} requires={b.requires} />
       <td><LevelInput building={b} onChange={n => onChange({ [b.id]: n })} /></td>
       <ResourceCells value={b.cost} /><td>{format(b.pop)}</td><td>{format(b.score)}</td>
     </tr>)}</tbody>
-    <tfoot><tr><th scope="row" colSpan={2}>{t("Ultimele niveluri")}</th><ResourceCells value={result.lastCost} />
+    <tfoot><tr><th scope="row" colSpan={2}>Last levels</th><ResourceCells value={result.lastCost} />
       <td>{format(result.buildingPop)}</td><td>{format(result.points)}</td></tr></tfoot>
   </table>;
 }
@@ -68,28 +67,28 @@ export function UnitTable({ result, onChange }: {
   result: VillageEstimate; onChange: (units: Simulation["units"]) => void;
 }) {
   const count = result.units.reduce((sum, u) => sum + (u.requires ? 0 : u.count), 0);
-  return <table className="calc-table" aria-label={t("Unități")}>
+  return <table className="calc-table" aria-label="Units">
     <thead><tr>
-      <th scope="col">{t("Unitate")}</th><th scope="col" className="text-center">{t("Număr")}</th>
-      <th scope="col">{t("Recrutare")}</th><th scope="col">{t("Pradă")}</th><th scope="col" title={t("Populație")}>Pop.</th>
+      <th scope="col">Unit</th><th scope="col" className="text-center">Count</th>
+      <th scope="col">Recruitment</th><th scope="col">Haul</th><th scope="col" title="Population">Pop.</th>
     </tr></thead>
     <tbody>{result.units.map(u => <tr key={u.id} data-empty={!u.count || !!u.requires}>
-      <RowName icon={<GameIcon unit={u.id} size={22} />} label={t(UNITS[u.id])} requires={u.requires} />
+      <RowName icon={<GameIcon unit={u.id} size={22} />} label={UNITS[u.id]} requires={u.requires} />
       <td><div className="calc-field mx-auto w-20" data-active={u.count > 0 && !u.requires}>
-        <NumberSetting label={t(UNITS[u.id])} min={0} max={MAX_UNITS} value={u.count}
+        <NumberSetting label={UNITS[u.id]} min={0} max={MAX_UNITS} value={u.count}
           disabled={!!u.requires} onChange={n => onChange({ [u.id]: n })} />
       </div></td>
       <td>{duration(u.seconds)}</td><td>{format(u.carry)}</td><td>{format(u.pop)}</td>
     </tr>)}</tbody>
-    <tfoot><tr><th scope="row">{t("Total unități")}</th><td className="text-center">{format(count)}</td>
+    <tfoot><tr><th scope="row">Total units</th><td className="text-center">{format(count)}</td>
       <td /><td>{format(result.haul)}</td><td>{format(result.unitPop)}</td></tr></tfoot>
   </table>;
 }
 
 const groupImages: Record<keyof typeof BONUS_GROUPS, ReactNode> = {
-  "Producție": <GameIcon building="wood" />, "Fermă": <GameIcon building="farm" />,
-  "Pradă": <GameIcon unit="light" />, "Recrutare": <GameIcon building="barracks" />,
-  "Negustori": <GameIcon building="market" />, "Magazie": <GameIcon building="storage" />,
+  "Production": <GameIcon building="wood" />, "Farm": <GameIcon building="farm" />,
+  "Haul": <GameIcon unit="light" />, "Recruitment": <GameIcon building="barracks" />,
+  "Merchants": <GameIcon building="market" />, "Warehouse": <GameIcon building="storage" />,
 };
 
 function bonusImage(id: Bonus) {
@@ -102,14 +101,14 @@ export function BonusTable({ bonuses, onChange }: {
 }) {
   return <div className="gap-3 sm:columns-2">
     {(Object.keys(BONUS_GROUPS) as (keyof typeof BONUS_GROUPS)[]).map(group => <fieldset key={group} className="calc-bonuses">
-      <legend className="sr-only">{t(group)}</legend>
-      <h3 aria-hidden="true" className="flex items-center gap-2">{groupImages[group]}{t(group)}</h3>
+      <legend className="sr-only">{group}</legend>
+      <h3 aria-hidden="true" className="flex items-center gap-2">{groupImages[group]}{group}</h3>
       {Object.entries(BONUS_GROUPS[group]).map(([key, label]) => {
         const id = key as Bonus;
         return <label key={id} className="flex items-center gap-2">
-          {bonusImage(id)}<span className="flex-1">{t(label)}</span>
+          {bonusImage(id)}<span className="flex-1">{label}</span>
           <span className="calc-field w-20" data-active={!!bonuses[id]}>
-            <NumberSetting label={t(group) + " · " + t(label)} min={0} max={maxBonus(id)}
+            <NumberSetting label={group + " · " + label} min={0} max={maxBonus(id)}
               value={bonuses[id] ?? 0} onChange={n => onChange({ [id]: n })} />
             <span className="pr-2 text-[#72572c]">%</span>
           </span>

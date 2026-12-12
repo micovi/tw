@@ -1,12 +1,12 @@
 # Tribal Wars scripts
 
-[Română](README.ro.md) · [Script catalogue](https://micovi.github.io/tw/) · [Releases](https://github.com/micovi/tw/releases)
+[Script catalogue](https://micovi.github.io/tw/) · [Releases](https://github.com/micovi/tw/releases)
 
 An independent collection of tools for planning villages in Tribal Wars. Each script has its own source, documentation and version.
 
-| Script | What you can do | Languages | Release |
-| --- | --- | --- | --- |
-| [Village Simulator](scripts/village-simulator/) | Compare building levels, army sizes, costs and recruitment times. Save and duplicate plans. | English, Română | [1.0.0](https://github.com/micovi/tw/releases/tag/village-simulator-v1.0.0) |
+| Script | What you can do | Release |
+| --- | --- | --- |
+| [Village Simulator](scripts/village-simulator/) | Compare building levels, army sizes, costs and recruitment times. Save and duplicate plans. | [1.1.0](https://github.com/micovi/tw/releases/tag/village-simulator-v1.1.0) |
 
 ## Try Village Simulator
 
@@ -18,7 +18,7 @@ $.getScript("https://micovi.github.io/tw/village-simulator.js");
 
 [Try the browser demo](https://micovi.github.io/tw/village-simulator-demo.html) · [Direct JavaScript link](https://micovi.github.io/tw/village-simulator.js)
 
-**[Download the offline demo](https://github.com/micovi/tw/releases/download/village-simulator-v1.0.0/village-simulator-demo.html)** and open the HTML file in a browser. It uses synthetic data. You can try every tab without an account or browser extension. The demo's costs and timings are illustrative.
+**[Download the offline demo](https://github.com/micovi/tw/releases/download/village-simulator-v1.1.0/village-simulator-demo.html)** and open the HTML file in a browser. It uses synthetic data. You can try every tab without an account or browser extension. The demo's costs and timings are illustrative.
 
 **In-game status** — This version has no official approval. Check the [game rules](https://www.tribalwars.net/page/rules) and [Script Library](https://support.innogames.com/kb/TribalWars/en_DK/6023) for your market before using any script in-game. GitHub releases are provided for review and testing.
 
@@ -44,4 +44,4 @@ See [third-party notices](THIRD_PARTY_NOTICES.md). Tribal Wars is a game by Inno
 
 ## Publishing to GitHub Pages
 
-Provide English and Romanian descriptions in `script.json`. Publish a stable GitHub release tagged `<slug>-v<major>.<minor>.<patch>` with `<slug>.js`, `<slug>.js.sha256` and optionally `<slug>-demo.html`. The Pages workflow verifies release assets and publishes their exact bytes. The direct link follows the highest stable version per script. Select a version on the site to pin its URL. Run `bun run pages` with an authenticated GitHub CLI to generate the same catalogue locally.
+Provide an English description in `script.json`. Publish a stable GitHub release tagged `<slug>-v<major>.<minor>.<patch>` with `<slug>.js`, `<slug>.js.sha256` and optionally `<slug>-demo.html`. The Pages workflow verifies release assets and publishes their exact bytes. The direct link follows the highest stable version per script. Select a version on the site to pin its URL. To keep an older version available only at its pinned address, add its version number to `archivedVersions` in `script.json`. Run `bun run pages` with an authenticated GitHub CLI to generate the same catalogue locally.

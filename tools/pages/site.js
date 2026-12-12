@@ -1,4 +1,3 @@
-const ro = document.documentElement.lang === "ro";
 for (const group of document.querySelectorAll("[data-links]")) {
   const command = group.querySelector("code");
   const url = command.querySelector("[data-url]");
@@ -9,7 +8,7 @@ for (const group of document.querySelectorAll("[data-links]")) {
   const release = article.querySelector("[data-release]");
   const latest = release.href;
   const latestLabel = release.textContent;
-  const base = new URL(ro ? "ro/" : "./", url.textContent);
+  const base = new URL("./", url.textContent);
   let timer;
 
   function update() {
@@ -34,9 +33,7 @@ for (const group of document.querySelectorAll("[data-links]")) {
       clearTimeout(timer);
       try {
         await navigator.clipboard.writeText(source.textContent);
-        status.textContent = isUrl
-          ? (ro ? "Link copiat" : "Link copied")
-          : (ro ? "Comandă copiată" : "Command copied");
+        status.textContent = isUrl ? "Link copied" : "Command copied";
         timer = setTimeout(() => { status.textContent = ""; }, 3000);
       } catch {
         command.focus();
@@ -45,7 +42,7 @@ for (const group of document.querySelectorAll("[data-links]")) {
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
-        status.textContent = ro ? "Copiază selecția cu Ctrl+C sau ⌘C." : "Press Ctrl+C or ⌘C to copy.";
+        status.textContent = "Press Ctrl+C or ⌘C to copy.";
       }
     });
   }

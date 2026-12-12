@@ -1,4 +1,3 @@
-import { language, setLanguage, t } from "../core/calculator-language";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../shared/ui/button";
 import { Simulator } from "./simulator";
@@ -27,7 +26,6 @@ function getPrices() {
 }
 
 export function Calculator() {
-  const [locale, setLocale] = useState(language);
   const dialog = useRef<HTMLDialogElement>(null);
   const [world, setWorld] = useState<CalculatorWorld>();
   const [error, setError] = useState("");
@@ -40,26 +38,26 @@ export function Calculator() {
   }, []);
   useEffect(() => {
     if (detectCaptcha().found) {
-      setError(t("Rezolvă verificarea jocului înainte de a deschide calculatorul."));
+      setError("Complete the game verification before opening the simulator.");
       return;
     }
     setError("");
     void loadCalculatorWorld(getPrices).then(setWorld).catch(e =>
-      setError(e instanceof Error ? e.message : t("Datele lumii sunt indisponibile.")));
+      setError(e instanceof Error ? e.message : "World data is unavailable."));
   }, [attempt]);
 
   const village = game_data.village;
-  const closeButton = <Button variant="outline" size="sm" className="shrink-0" onClick={() => dialog.current?.close()}>{t("Închide")}</Button>;
-  return <dialog ref={dialog} lang={locale} aria-label={t("Calculator clădiri și unități")}
+  const closeButton = <Button variant="outline" size="sm" className="shrink-0" onClick={() => dialog.current?.close()}>Close</Button>;
+  return <dialog ref={dialog} lang="en" aria-label="Village Simulator"
     className="fixed inset-0 m-auto h-[60vh] w-[980px] max-w-[90vw] overflow-hidden rounded-xl border border-input bg-background text-left text-secondary-foreground shadow-xl backdrop:bg-black/50 open:flex open:flex-col"
     onKeyDown={event => event.stopPropagation()} onKeyUp={event => event.stopPropagation()}>
     {world
       ? <Simulator world={world} player={String(game_data.player.id)} current={buildingLevels(world, village.buildings ?? "min")}
-          closeButton={closeButton} onLanguageChange={next => { setLanguage(next); setLocale(next); }} />
+          closeButton={closeButton} />
       : <div className="flex items-start justify-between gap-3 p-4">
           {error ? <div role="alert" className="space-y-2">
-            <p>{error}</p><Button size="sm" onClick={() => setAttempt(n => n + 1)}>{t("Reîncearcă")}</Button>
-          </div> : <p role="status">{t("Încarc datele lumii…")}</p>}
+            <p>{error}</p><Button size="sm" onClick={() => setAttempt(n => n + 1)}>Retry</Button>
+          </div> : <p role="status">Loading world data…</p>}
           {closeButton}
         </div>}
   </dialog>;

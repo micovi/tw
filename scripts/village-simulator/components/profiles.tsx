@@ -1,4 +1,3 @@
-import { t, language } from "../core/calculator-language";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../../../shared/ui/button";
 import { copyName, exportProfile, importProfile, profileName, readProfiles, type SavedProfile } from "../core/calculator-profiles";
@@ -35,28 +34,28 @@ export function useProfiles(world: CalculatorWorld, player: string, current: Lev
     const name = profileName(input);
     const list = readProfiles(key, world);
     const others = list.filter(p => p.name !== name);
-    if (others.length !== list.length && !confirm(language === "en" ? "Replace profile “" + name + "”?" : "Înlocuiești profilul „" + name + "”?")) return "";
+    if (others.length !== list.length && !confirm("Replace profile “" + name + "”?")) return "";
     const saved = { name, plan, code: exportProfile(name, plan) };
     persist([...others, saved]);
     select(saved);
-    return t("Profil salvat") + " · " + name;
+    return "Profile saved · " + name;
   }
   function remove(profile: SavedProfile) {
-    if (!confirm(language === "en" ? "Delete profile “" + profile.name + "”?" : "Ștergi profilul „" + profile.name + "”?")) return "";
+    if (!confirm("Delete profile “" + profile.name + "”?")) return "";
     const list = readProfiles(key, world).filter(p => p.code !== profile.code);
     persist(list);
     if (active === profile.name) select(list[list.length - 1]);
-    return t("Profil șters.");
+    return "Profile deleted.";
   }
   function duplicate(profile: SavedProfile) {
     const list = readProfiles(key, world);
     const source = list.find(p => p.code === profile.code);
-    if (!source) throw Error(t("Profilul s-a schimbat în altă filă. Redeschide calculatorul."));
+    if (!source) throw Error("This profile changed in another tab. Reopen the simulator.");
     const name = copyName(source.name, list);
     // Preserve the saved payload verbatim, including older formats and pre-normalized levels.
     const code = name + source.code.slice(source.code.lastIndexOf(","));
     persist([...list, { name, plan: source.plan, code }]);
-    return language === "en" ? "Created profile “" + name + "”." : "Am creat profilul „" + name + "”.";
+    return "Created profile “" + name + "”.";
   }
   function loadCode(text: string) {
     const imported = importProfile(text, world);
@@ -68,7 +67,7 @@ export function useProfiles(world: CalculatorWorld, player: string, current: Lev
 }
 
 export type ProfileState = ReturnType<typeof useProfiles>;
-type ProfileTab = SavedProfile | "Simulare" | "Settings";
+type ProfileTab = SavedProfile | "Simulation" | "Settings";
 
 export function ProfileTabs({ profiles, active, settingsOpen, onSelect }: {
   profiles: SavedProfile[]; active: string; settingsOpen: boolean; onSelect: (tab: ProfileTab) => void;
@@ -79,16 +78,16 @@ export function ProfileTabs({ profiles, active, settingsOpen, onSelect }: {
   }, [active, profiles, settingsOpen]);
   // An unsaved simulation needs its own way back from Settings.
   const tabs: ProfileTab[] = [...profiles];
-  if (!active) tabs.push("Simulare");
+  if (!active) tabs.push("Simulation");
   tabs.push("Settings");
   const count = tabs.length;
   const selectedIndex = tabs.findIndex(tab => typeof tab === "string"
-    ? tab === (settingsOpen ? "Settings" : "Simulare")
+    ? tab === (settingsOpen ? "Settings" : "Simulation")
     : !settingsOpen && tab.name === active);
-  return <div role="tablist" aria-label={t("Profiluri și setări")} className="flex min-w-0 gap-1 self-end overflow-x-auto pt-1">
+  return <div role="tablist" aria-label="Profiles and settings" className="flex min-w-0 gap-1 self-end overflow-x-auto pt-1">
     {tabs.map((tab, i) => {
       const current = i === selectedIndex;
-      const label = typeof tab === "string" ? (tab === "Simulare" ? t(tab) : tab) : tab.name;
+      const label = typeof tab === "string" ? tab : tab.name;
       return <Button key={typeof tab === "string" ? tab : "profile-" + tab.name} size="sm" variant="ghost" role="tab" ref={current ? selected : undefined}
         aria-selected={current} aria-controls="calc-plan" title={label}
         tabIndex={i === Math.max(0, selectedIndex) ? 0 : -1}

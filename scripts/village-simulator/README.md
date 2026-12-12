@@ -1,6 +1,6 @@
 # Village Simulator
 
-[Română](README.ro.md) · [All scripts](../../README.md) · [Download demo](https://github.com/micovi/tw/releases/download/village-simulator-v1.0.0/village-simulator-demo.html)
+[All scripts](../../README.md) · [Download demo](https://github.com/micovi/tw/releases/download/village-simulator-v1.1.0/village-simulator-demo.html)
 
 Plan a village and compare army compositions. The simulator reads the current village's building levels on first use and restores the last saved profile on subsequent launches. It never submits orders or changes the village.
 
@@ -14,13 +14,13 @@ Plan a village and compare army compositions. The simulator reads the current vi
 
 The building table shows the last upgrade at each selected level. The summary adds up all levels from zero and all eligible units, even if your village already has some of them. Missing unit prices produce an incomplete estimate. Recruitment queues run in parallel. Times assume continuous recruitment and sufficient resources.
 
-## Language and storage
+## Saved profiles
 
-The interface follows the game locale with English as the fallback. Change it in **Settings → Language**. Profiles are stored per world and player in the current browser. Export them before clearing site data. A code includes the profile name, levels, counts and bonuses. It is readable by anyone who receives it.
+Profiles are stored per world and player in the current browser. Export them before clearing site data. A code includes the profile name, levels, counts and bonuses. It is readable by anyone who receives it.
 
 ## Review and distribution
 
-The [release](https://github.com/micovi/tw/releases/tag/village-simulator-v1.0.0) contains a standalone JS build, a SHA-256 file and a self-contained HTML demo. **This release is not approved for in-game use.** The demo uses a fictional world without game images.
+The [release](https://github.com/micovi/tw/releases/tag/village-simulator-v1.1.0) contains a standalone JS build, a SHA-256 file and a self-contained HTML demo. **This release is not approved for in-game use.** The demo uses a fictional world without game images.
 
 On a game page the script uses three same-origin world configuration reads and the game's unit information API. Numeric world data and unit costs are cached locally for up to an hour. Icons come from the game page or its asset CDN. The project includes no game images, telemetry or remote script loader.
 

@@ -1,4 +1,3 @@
-import { t, language, type Language } from "../core/calculator-language";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../../shared/ui/button";
 import { Input } from "../../../shared/ui/input";
@@ -33,17 +32,16 @@ function ProfileStats({ world, profile }: { world: CalculatorWorld; profile: Sav
     return { points, count: units.reduce((sum, unit) => sum + (unit.requires ? 0 : unit.count), 0) };
   }, [world, profile.plan]);
   return <p className={muted + " mt-0.5 tabular-nums"}>
-    {format(points)} {points === 1 ? t("punct") : t("puncte")} · {format(count)} {count === 1 ? t("unitate") : t("unități")}
+    {format(points)} {points === 1 ? "point" : "points"} · {format(count)} {count === 1 ? "unit" : "units"}
   </p>;
 }
 
 type SettingsProps = Pick<ProfileState, "profiles" | "active" | "plan" | "save" | "duplicate" | "remove" | "loadCode"> & {
   world: CalculatorWorld;
-  onLanguageChange: (locale: Language) => void;
   onLoad: (profile: SavedProfile) => void;
 };
 
-export function Profiles({ profiles, active, plan, save, duplicate, remove, loadCode, world, onLoad, onLanguageChange }: SettingsProps) {
+export function Profiles({ profiles, active, plan, save, duplicate, remove, loadCode, world, onLoad }: SettingsProps) {
   const [name, setName] = useState(active);
   const [mode, setMode] = useState<"import" | "export" | null>(null);
   const [code, setCode] = useState("");
@@ -56,7 +54,7 @@ export function Profiles({ profiles, active, plan, save, duplicate, remove, load
   function notify(text = "", error = false) { setNotice({ text, error }); }
   function act(action: () => string) {
     try { notify(action()); }
-    catch (e) { notify(e instanceof Error ? e.message : t("Operațiunea a eșuat."), true); }
+    catch (e) { notify(e instanceof Error ? e.message : "The operation failed.", true); }
   }
   function toggle(next: typeof mode) {
     notify();
@@ -65,40 +63,40 @@ export function Profiles({ profiles, active, plan, save, duplicate, remove, load
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(textarea.current!.value);
-      notify(t("Cod copiat."));
+      notify("Code copied.");
     } catch {
       textarea.current?.focus();
       textarea.current?.select();
-      notify(t("Codul este selectat. Copiază-l cu Ctrl+C sau ⌘C."));
+      notify("Code selected. Press Ctrl+C or ⌘C to copy it.");
     }
   }
 
-  return <section aria-label={t("Gestionare profiluri")} className="space-y-6 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-solid [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-ring">
+  return <section aria-label="Manage profiles" className="space-y-6 [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-solid [&_:focus-visible]:outline-offset-2 [&_:focus-visible]:outline-ring">
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-bold">{t("Simularea curentă")}</h2>
+        <h2 className="text-base font-bold">Current simulation</h2>
         <div className="flex gap-1">
           <Button size="sm" variant="ghost" aria-expanded={mode === "import"} aria-controls="calc-transfer"
-            className="aria-expanded:bg-accent" onClick={() => toggle("import")}><Icon name="import" />{t("Importă")}</Button>
+            className="aria-expanded:bg-accent" onClick={() => toggle("import")}><Icon name="import" />Import</Button>
           <Button size="sm" variant="ghost" aria-expanded={mode === "export"} aria-controls="calc-transfer"
-            className="aria-expanded:bg-accent" onClick={() => toggle("export")}><Icon name="export" />{t("Exportă")}</Button>
+            className="aria-expanded:bg-accent" onClick={() => toggle("export")}><Icon name="export" />Export</Button>
         </div>
       </div>
       <form className="flex flex-wrap items-end gap-2" onSubmit={e => { e.preventDefault(); act(() => save(name)); }}>
-        <label className="min-w-0 flex-[1_1_10rem] font-bold">{t("Nume profil")}
-          <Input className={fieldStyle + " mt-1.5 font-normal"} aria-label={t("Nume profil")} autoComplete="off"
-            placeholder={t("Ex. Atac")} maxLength={MAX_PROFILE_NAME} value={name}
+        <label className="min-w-0 flex-[1_1_10rem] font-bold">Profile name
+          <Input className={fieldStyle + " mt-1.5 font-normal"} aria-label="Profile name" autoComplete="off"
+            placeholder="e.g. Offense" maxLength={MAX_PROFILE_NAME} value={name}
             onChange={e => { setName(e.target.value); notify(); }} />
         </label>
-        <Button type="submit" disabled={!name.trim() || invalidName}><Icon name="save" />{t("Salvează")}</Button>
+        <Button type="submit" disabled={!name.trim() || invalidName}><Icon name="save" />Save</Button>
       </form>
-      {invalidName && <p role="alert" className="text-destructive">{t("Elimină virgula din numele profilului.")}</p>}
+      {invalidName && <p role="alert" className="text-destructive">Remove the comma from the profile name.</p>}
       {mode && <div id="calc-transfer" className="space-y-2 rounded-lg bg-secondary p-3">
-        <label className="block font-bold">{mode === "import" ? t("Cod de profil") : t("Codul simulării curente")}
+        <label className="block font-bold">{mode === "import" ? "Profile code" : "Current simulation code"}
           <Textarea ref={textarea} key={mode} className={fieldStyle + " mt-1.5 break-all font-mono text-xs font-normal"}
             spellCheck={false} readOnly={mode === "export"} onFocus={e => { if (mode === "export") e.target.select(); }}
-            placeholder={mode === "import" ? t("Lipește codul din TWR sau din simulatorul original.") : ""}
-            value={mode === "import" ? code : invalidName ? "" : exportProfile(name.trim() || t("Sat"), plan)}
+            placeholder={mode === "import" ? "Paste a code from TWR or the original simulator." : ""}
+            value={mode === "import" ? code : invalidName ? "" : exportProfile(name.trim() || "Village", plan)}
             onChange={e => { setCode(e.target.value); notify(); }} />
         </label>
         {mode === "import"
@@ -107,9 +105,9 @@ export function Profiles({ profiles, active, plan, save, duplicate, remove, load
               setName(label);
               setMode(null);
               setCode("");
-              return language === "en" ? "Loaded “" + label + "”. Save the profile to keep it." : "Am încărcat „" + label + "”. Salvează profilul pentru a-l păstra.";
-            })}>{t("Importă în simulare")}</Button>
-          : <Button size="sm" disabled={invalidName} onClick={copyCode}><Icon name="copy" />{t("Copiază codul")}</Button>}
+              return "Loaded “" + label + "”. Save the profile to keep it.";
+            })}>Import into simulation</Button>
+          : <Button size="sm" disabled={invalidName} onClick={copyCode}><Icon name="copy" />Copy code</Button>}
       </div>}
       {notice.text && <p role={notice.error ? "alert" : "status"} className={notice.error ? "wrap-anywhere text-destructive" : "wrap-anywhere text-primary"}>
         {notice.text}
@@ -117,9 +115,9 @@ export function Profiles({ profiles, active, plan, save, duplicate, remove, load
     </div>
 
     <div>
-      <h2 className="mb-2 text-base font-bold">{t("Profiluri salvate")} <span className={muted + " font-normal"}>({profiles.length})</span></h2>
+      <h2 className="mb-2 text-base font-bold">Saved profiles <span className={muted + " font-normal"}>({profiles.length})</span></h2>
       {profiles.length === 0
-        ? <p className="rounded-lg bg-secondary p-4">{t("Nu ai profiluri salvate. Dă un nume simulării și apasă „Salvează”.")}</p>
+        ? <p className="rounded-lg bg-secondary p-4">No saved profiles. Name your simulation and click Save.</p>
         : <ul className="overflow-hidden rounded-lg border border-solid border-input bg-[#fffaf0]">
           {profiles.map(profile => {
             const current = active === profile.name;
@@ -128,16 +126,16 @@ export function Profiles({ profiles, active, plan, save, duplicate, remove, load
               <div className="min-w-0 flex-[1_1_12rem]">
                 <div className="flex items-center gap-2">
                   <strong className="truncate text-sm" title={profile.name}>{profile.name}</strong>
-                  {current && <span className="inline-flex items-center gap-0.5 font-bold text-primary"><Icon name="check" />{t("Activ")}</span>}
+                  {current && <span className="inline-flex items-center gap-0.5 font-bold text-primary"><Icon name="check" />Active</span>}
                 </div>
                 <ProfileStats world={world} profile={profile} />
               </div>
               <div className="flex flex-wrap items-center gap-1">
-                <Button size="sm" variant="outline" className="border-solid shadow-none" aria-label={t("Încarcă") + " " + profile.name}
-                  onClick={() => onLoad(profile)}>{t("Încarcă")}</Button>
-                <Button size="sm" variant="ghost" aria-label={t("Duplică") + " " + profile.name} title={t("Duplică versiunea salvată")}
-                  onClick={() => act(() => duplicate(profile))}><Icon name="copy" />{t("Duplică")}</Button>
-                <Button size="icon" variant="ghost" title={t("Șterge") + " " + profile.name} aria-label={t("Șterge") + " " + profile.name}
+                <Button size="sm" variant="outline" className="border-solid shadow-none" aria-label={"Load " + profile.name}
+                  onClick={() => onLoad(profile)}>Load</Button>
+                <Button size="sm" variant="ghost" aria-label={"Duplicate " + profile.name} title="Duplicate the saved version"
+                  onClick={() => act(() => duplicate(profile))}><Icon name="copy" />Duplicate</Button>
+                <Button size="icon" variant="ghost" title={"Delete " + profile.name} aria-label={"Delete " + profile.name}
                   className="size-8 text-destructive hover:bg-[#f9e1d4] hover:text-destructive"
                   onClick={() => act(() => {
                     const message = remove(profile);
@@ -148,15 +146,7 @@ export function Profiles({ profiles, active, plan, save, duplicate, remove, load
             </li>;
           })}
         </ul>}
-      <p className={muted + " mt-2"}>{t("Profilurile sunt salvate în acest browser, pentru contul și lumea curentă.")}</p>
-    </div>
-    <div role="group" aria-label={t("Limbă")} className="flex items-center gap-1">
-      <strong className="mr-2">{t("Limbă")}</strong>
-      {(["en", "ro"] as const).map(locale => <Button key={locale} size="sm" lang={locale}
-        variant={language === locale ? "secondary" : "ghost"} aria-pressed={language === locale}
-        onClick={() => { notify(); onLanguageChange(locale); }}>
-        {locale === "en" ? "English" : "Română"}
-      </Button>)}
+      <p className={muted + " mt-2"}>Profiles are saved in this browser for the current account and world.</p>
     </div>
   </section>;
 }

@@ -1,15 +1,14 @@
-import { t } from "./calculator-language";
 import { UNIT_NAMES, type UnitName } from "../../../shared/game";
 import { BUILDING_NAMES } from "../../../shared/game";
 import { RESOURCE_KEYS, emptyResources, type Resources } from "../../../shared/game";
 
 // Keep this order stable. The simulator's exported profiles use positional fields.
 export const BUILDINGS = {
-  main: "Sediu", barracks: "Cazarmă", stable: "Grajd", garage: "Atelier",
-  church: "Biserică", church_f: "Prima biserică", watchtower: "Turn de veghe",
-  snob: "Academie", smith: "Fierărie", place: "Piața centrală", statue: "Statuie",
-  market: "Târg", wood: "Tăietori de lemne", stone: "Mină de argilă", iron: "Mină de fier",
-  farm: BUILDING_NAMES.farm, storage: BUILDING_NAMES.storage, hide: "Ascunzătoare", wall: "Zid",
+  main: "Headquarters", barracks: "Barracks", stable: "Stable", garage: "Workshop",
+  church: "Church", church_f: "First church", watchtower: "Watchtower",
+  snob: "Academy", smith: "Smithy", place: "Rally point", statue: "Statue",
+  market: "Market", wood: "Timber camp", stone: "Clay pit", iron: "Iron mine",
+  farm: BUILDING_NAMES.farm, storage: BUILDING_NAMES.storage, hide: "Hiding place", wall: "Wall",
 } as const;
 export type Building = keyof typeof BUILDINGS;
 export const BUILDING_IDS = Object.keys(BUILDINGS) as Building[];
@@ -21,17 +20,17 @@ const BASE_POINTS: Record<Building, number> = {
 export const UNIT_IDS = [...UNIT_NAMES, "militia"] as const;
 export type Unit = UnitName | "militia";
 export const UNITS = {
-  spear: "Lăncier", sword: "Spadasin", axe: "Luptător cu topor", archer: "Arcaș",
-  spy: "Spion", light: "Cavalerie ușoară", marcher: "Arcaș călare", heavy: "Cavalerie grea",
-  ram: "Berbec", catapult: "Catapultă", knight: "Paladin", snob: "Nobil", militia: "Miliție",
+  spear: "Spear fighter", sword: "Swordsman", axe: "Axeman", archer: "Archer",
+  spy: "Scout", light: "Light cavalry", marcher: "Mounted archer", heavy: "Heavy cavalry",
+  ram: "Ram", catapult: "Catapult", knight: "Paladin", snob: "Nobleman", militia: "Militia",
 } as const satisfies Record<Unit, string>;
 export const BONUS_GROUPS = {
-  "Producție": { wood: "Lemn", stone: "Argilă", iron: "Fier" },
-  "Fermă": { farmVillage: "Sat", farmFlag: "Steag", farmItem: "Inventar" },
-  "Pradă": { haulFlag: "Steag", haulItem: "Inventar" },
-  "Recrutare": { barracks: "Cazarmă", stable: "Grajd", garage: "Atelier", snob: "Academie" },
-  "Negustori": { marketVillage: "Sat", marketItem: "Inventar" },
-  "Magazie": { storageVillage: "Sat", storageItem: "Inventar" },
+  "Production": { wood: "Wood", stone: "Clay", iron: "Iron" },
+  "Farm": { farmVillage: "Village", farmFlag: "Flag", farmItem: "Inventory" },
+  "Haul": { haulFlag: "Flag", haulItem: "Inventory" },
+  "Recruitment": { barracks: "Barracks", stable: "Stable", garage: "Workshop", snob: "Academy" },
+  "Merchants": { marketVillage: "Village", marketItem: "Inventory" },
+  "Warehouse": { storageVillage: "Village", storageItem: "Inventory" },
 } as const;
 type Group = typeof BONUS_GROUPS;
 export type Bonus = { [K in keyof Group]: keyof Group[K] }[keyof Group];
@@ -72,7 +71,7 @@ const TRAIN_REQUIRES: Partial<Record<Unit, Levels>> = {
 
 function missing(levels: Levels, requirements: Levels = {}) {
   return BUILDING_IDS.filter(id => (levels[id] ?? 0) < (requirements[id] ?? 0))
-    .map(id => `${t(BUILDINGS[id])} ${requirements[id]}`).join(", ");
+    .map(id => `${BUILDINGS[id]} ${requirements[id]}`).join(", ");
 }
 
 export function buildingLevels(world: CalculatorWorld, source: "min" | "max" | Record<string, unknown>): Levels {

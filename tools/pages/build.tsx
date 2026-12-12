@@ -14,7 +14,9 @@ for (const manifest of manifests) {
   const info = await Bun.file("scripts/" + manifest).json();
   const versions = versionsFor(slug, releases);
   if (!versions.length) continue;
-  const latest = versions[0];
+  // Keep archived files at their pinned URLs without listing them in the catalogue.
+  const listed = versions.filter(r => !info.archivedVersions?.includes(r.version));
+  const latest = listed[0];
   const demos: string[] = [];
   for (const release of versions) {
     const files = fetchFiles(slug, release);
@@ -25,7 +27,7 @@ for (const manifest of manifests) {
     }
     if (latest === release) entries.push({
       slug, name: info.name, description: info.description, version: latest.version,
-      demo: files.has(slug + "-demo.html"), demos, versions: versions.map(v => v.version),
+      demo: files.has(slug + "-demo.html"), demos, versions: listed.map(v => v.version),
     });
   }
 }
@@ -34,10 +36,10 @@ const css = Bun.spawnSync(["bun", "x", "--no-install", "tailwindcss", "-i", "too
 if (css.exitCode !== 0 || !css.stdout.length) throw Error(css.stderr.toString());
 await Bun.write(out + "/site.css", css.stdout);
 await Bun.write(out + "/site.js", Bun.file("tools/pages/site.js"));
-for (const lang of ["en", "ro"] as const) {
-  const html = renderToStaticMarkup(<Catalogue lang={lang} entries={entries} />);
-  await Bun.write(out + (lang === "en" ? "/index.html" : "/ro/index.html"), "<!doctype html>" + html);
-}
+const html = renderToStaticMarkup(<Catalogue entries={entries} />);
+await Bun.write(out + "/index.html", "<!doctype html>" + html);
+// Redirect previously shared catalogue links.
+await Bun.write(out + "/ro/index.html", '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../"><title>Tribal Wars scripts</title><a href="../">Tribal Wars scripts</a></html>');
 await Bun.write(out + "/.nojekyll", "");
 console.log(out);
 if (process.env.GITHUB_OUTPUT) {

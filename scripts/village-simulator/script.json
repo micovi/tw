@@ -1,12 +1,8 @@
 {
   "name": "Village Simulator",
-  "version": "1.0.0",
-  "languages": [
-    "en",
-    "ro"
-  ],
-  "description": {
-    "en": "Plan building upgrades, compare armies and see how many resources and farm spaces you need. Save each plan as a profile.",
-    "ro": "Planifică nivelurile clădirilor, compară armate și află de câte resurse și locuri în fermă ai nevoie. Salvează fiecare variantă ca profil."
-  }
+  "version": "1.1.0",
+  "description": "Plan building upgrades, compare armies and see how many resources and farm spaces you need. Save each plan as a profile.",
+  "archivedVersions": [
+    "1.0.0"
+  ]
 }

@@ -1,4 +1,3 @@
-import { t } from "./calculator-language";
 import { BUILDING_IDS, UNIT_IDS, type CalculatorWorld, type Unit } from "./building-unit-calculator";
 import { RESOURCE_KEYS, type Resources } from "../../../shared/game";
 import { tagText } from "../../../shared/game";
@@ -14,7 +13,7 @@ interface CalculatorData {
 function readConfig(xml: string) {
   const doc = new DOMParser().parseFromString(xml, "text/xml");
   const config = doc.querySelector("config");
-  if (!config || doc.querySelector("parsererror")) throw Error(t("Configurația lumii nu este disponibilă."));
+  if (!config || doc.querySelector("parsererror")) throw Error("World configuration is unavailable.");
   return config;
 }
 
@@ -22,7 +21,7 @@ function field(node: Element, key: string, fallback?: number) {
   const raw = tagText(node, key);
   const value = raw ? Number(raw) : fallback;
   if (value === undefined || !Number.isFinite(value) || value < 0) {
-    throw Error(`${t("Valoare lipsă sau invalidă pentru")} ${node.localName} / ${key}.`);
+    throw Error(`Missing or invalid value for ${node.localName} / ${key}.`);
   }
   return value;
 }
@@ -46,7 +45,7 @@ export function unitPrices(data: { unit_data?: Partial<Record<Unit, unknown>> })
 
 export function parseCalculatorWorld(data: CalculatorData): CalculatorWorld {
   const speed = field(readConfig(data.config), "speed");
-  if (!speed) throw Error(t("Viteza lumii este invalidă."));
+  if (!speed) throw Error("Invalid world speed.");
   const buildings = Array.from(readConfig(data.buildings).children);
   const units = Array.from(readConfig(data.units).children);
   const world: CalculatorWorld = { speed, buildings: [], units: [] };
@@ -56,7 +55,7 @@ export function parseCalculatorWorld(data: CalculatorData): CalculatorWorld {
     if (!node) continue;
     const min = field(node, "min_level", 0), max = field(node, "max_level");
     if (!Number.isInteger(max) || max > 100 || !Number.isInteger(min) || min > max) {
-      throw Error(`${t("Nivel invalid pentru")} ${id}.`);
+      throw Error(`Invalid level for ${id}.`);
     }
     if (!max) continue;
     world.buildings.push({
@@ -75,7 +74,7 @@ export function parseCalculatorWorld(data: CalculatorData): CalculatorWorld {
     });
   }
   if (!world.buildings.some(b => b.id === "main") || !world.units.length) {
-    throw Error(t("Nu am putut citi clădirile și unitățile lumii."));
+    throw Error("Could not read the buildings and units for this world.");
   }
   return world;
 }
@@ -93,7 +92,7 @@ export async function loadCalculatorWorld(getPrices: () => Promise<Prices>): Pro
     const response = await fetch("/interface.php?func=" + func, {
       credentials: "same-origin", redirect: "error", signal: AbortSignal.timeout(12_000),
     });
-    if (!response.ok) throw Error(`${t("Jocul nu a trimis configurația")} (${response.status}).`);
+    if (!response.ok) throw Error(`The game did not return the configuration (${response.status}).`);
     return response.text();
   }
   const [config, buildings, units] = await Promise.all([xml("get_config"), xml("get_building_info"), xml("get_unit_info")]);
