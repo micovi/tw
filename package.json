@@ -1,0 +1,30 @@
+{
+  "name": "@micovi/tw",
+  "private": true,
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "build": "bun run tools/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun run build && bun test scripts",
+    "check": "bun run typecheck && bun run test",
+    "preview": "bun run demo && bun run tools/preview.ts",
+    "demo": "bun run build village-simulator && bun run tools/demo.ts"
+  },
+  "dependencies": {
+    "@radix-ui/react-slot": "^1.3.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "tailwind-merge": "^3.7.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.3",
+    "@types/bun": "^1.4.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "happy-dom": "15.11.7",
+    "tailwindcss": "^4.3.3",
+    "typescript": "latest"
+  }
+}

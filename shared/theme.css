@@ -1,0 +1,16 @@
+@theme {
+  --color-primary: #3a6b2a;
+  --color-primary-foreground: #fff;
+  --color-destructive: #a00000;
+  --color-destructive-foreground: #fff;
+  --color-background: #fff5da;
+  --color-input: #c1a264;
+  --color-accent: #ead7ab;
+  --color-accent-foreground: #3e2a00;
+  --color-secondary: #f4e4bc;
+  --color-secondary-foreground: #3e2a00;
+  --color-ring: #3a6b2a;
+}
+
+:host { font: 12px Arial, sans-serif; color: #3e2a00; }
+button:not(:disabled) { cursor: pointer; }

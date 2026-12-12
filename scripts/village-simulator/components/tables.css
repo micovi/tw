@@ -1,0 +1,121 @@
+/* Explicit borders also work when Tailwind's registered properties are outside the game's shadow root. */
+.calc-scroll {
+  min-width: 0;
+  overflow: auto;
+  scrollbar-color: #b39356 #f6e8c5;
+  scrollbar-width: thin;
+  scroll-padding-block: 42px;
+}
+.calc-ledger, .calc-bonuses {
+  border: 1px solid #bc9756;
+  border-radius: 6px;
+  background: #fff9e9;
+}
+.calc-ledger { align-self: start; max-height: 100%; }
+.calc-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: right;
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.calc-table thead, .calc-bonuses h3 {
+  background: #69441c;
+  color: #fff5da;
+  font-weight: bold;
+}
+.calc-table thead img, .calc-bonuses h3 img {
+  background-color: #ffedc5;
+  border-radius: 3px;
+  outline: 1px solid #ffedc5;
+}
+.calc-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.calc-table :is(th, td) {
+  padding: 5px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.calc-table tr > :first-child { padding-left: 10px; text-align: left; }
+.calc-table tr > :last-child { padding-right: 10px; }
+.calc-table thead th { height: 34px; }
+.calc-table tbody th { min-width: 130px; white-space: normal; }
+.calc-table tbody :is(th, td), .calc-bonuses label {
+  border-bottom: 1px solid #ead8af;
+}
+.calc-table tbody tr { background: #fff9e9; }
+.calc-table tbody tr:nth-child(even), .calc-bonuses label:nth-of-type(even) { background: #fbf0d2; }
+.calc-table tbody tr[data-empty=true] td { color: #806037; }
+.calc-table tbody tr:hover, .calc-bonuses label:hover { background: #f5e1b5; }
+.calc-table tbody tr:focus-within, .calc-bonuses label:focus-within { background: #e8efd5; }
+.calc-table tfoot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: #ead7ab;
+  font-weight: bold;
+}
+.calc-table tfoot :is(th, td) { height: 33px; border-top: 1px solid #bc9756; }
+.calc-field {
+  display: flex;
+  align-items: center;
+  border: 1px solid #b59051;
+  border-radius: 5px;
+  background: #fffdf6;
+  color: #3e2a00;
+  overflow: hidden;
+}
+.calc-field input {
+  min-width: 0;
+  padding: 0 6px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font: bold 13px Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.calc-field button { background: #f6e7c2; }
+.calc-field[data-active=true] { border-color: #74945a; color: #305320; background: #f4fae8; }
+.calc-field button:enabled:hover { background: #e8cf96; }
+.calc-field button:focus-visible { outline: 2px solid #3a6b2a; outline-offset: -2px; }
+.calc-field input::-webkit-inner-spin-button { appearance: none; }
+.calc-field:focus-within { outline: 2px solid #3a6b2a; outline-offset: 1px; }
+.calc-field:has(input:disabled) { background: #f1e7cc; border-color: #d3bf94; }
+.calc-field input:disabled { opacity: 1; color: #786143; }
+.calc-bonuses { min-width: 0; overflow: hidden; break-inside: avoid; margin-bottom: 12px; }
+.calc-bonuses h3 { padding: 7px 10px; font-size: 13px; }
+.calc-bonuses label { min-height: 40px; padding: 5px 10px; }
+.calc-bonuses label:last-child { border-bottom: none; }
+@media (min-height: 1100px) {
+  .calc-table, .calc-bonuses, #calc-plan aside { font-size: 13px; line-height: 18px; }
+  .calc-table thead th, .calc-table tfoot :is(th, td) { height: 38px; }
+  .calc-table tbody :is(th, td) { padding-block: 6px; }
+  .calc-bonuses h3 { padding-block: 10px; }
+  .calc-bonuses label { min-height: 48px; }
+  .calc-field :is(input, button) { height: 32px; }
+  #calc-plan aside :is(td, th) { padding-block: 7px; }
+  #calc-plan aside > :not(:last-child) { margin-bottom: 18px; }
+}
+@media (width < 64rem) {
+  #calc-plan { grid-auto-rows: max-content; }
+  .calc-ledger { max-height: 40vh; }
+}
+@media (width < 48rem) {
+  .calc-table thead tr { background: #69441c; }
+  .calc-table :is(thead, tbody) th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: inherit;
+    border-right: 1px solid #bc9756;
+  }
+}
+@media (height < 500px) {
+  .calc-table tfoot { position: static; }
+}
