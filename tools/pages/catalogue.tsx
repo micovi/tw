@@ -16,7 +16,7 @@ const icons = {
   tower: "M4 3v6l2 2-1 10h14l-1-10 2-2V3h-4v3h-2V3h-4v3H8V3H4ZM6 11h12M10 21v-4a2 2 0 0 1 4 0v4",
   open: "M6 18 18 6M6 6h12v12",
   play: "M6 4v16l13-8Z",
-  download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
   copy: "M9 9h12v12H9zM5 15H3V3h12v2",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.5",
 };
@@ -36,35 +36,35 @@ function Script({ entry, lang }: { entry: Entry; lang: Language }) {
   return <article id={slug}>
     <div className="flex flex-wrap items-baseline gap-3">
       <h2>{name}</h2>
-      <a className="version" href={release}>v{version}</a>
+      <a data-release="" className="version" href={release}>v{version}</a>
     </div>
     <p className="description">{description[lang]}</p>
-    <div className="flex flex-wrap gap-3 actions">
-      {demo && <Button asChild size="lg"><a data-demo="" href={prefix + slug + "-demo.html"}>
-        <Icon name="play" />{ro ? "Încearcă demo-ul" : "Try demo"}
-      </a></Button>}
-      <Button asChild size="lg" variant="outline"><a data-download="" href={prefix + file} download={file}>
-        <Icon name="download" />{ro ? "Descarcă .js" : "Download .js"}
-      </a></Button>
-    </div>
     <div data-links="">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={slug + "-url"}>{ro ? "Link direct la script" : "Direct script link"}</label>
+        <h3>{ro ? "Comandă jQuery" : "jQuery command"}</h3>
         <select aria-label={ro ? "Versiune" : "Version"} defaultValue={prefix + file}>
           <option value={prefix + file}>{ro ? "Ultima versiune" : "Latest version"}</option>
           {versions.map(v => <option key={v} data-version={v} data-demo={entry.demos.includes(v)} value={prefix + "releases/" + slug + "/" + v + "/" + file}>v{v}</option>)}
         </select>
       </div>
-      <div className="url">
-        <textarea rows={1} id={slug + "-url"} readOnly spellCheck={false} value={"https://micovi.github.io/tw/" + file} />
-        <Button type="button" variant="secondary"><Icon name="copy" />{ro ? "Copiază" : "Copy"}</Button>
+      <code tabIndex={0}>$.getScript("<span data-url="">{"https://micovi.github.io/tw/" + file}</span>");</code>
+      <div className="flex flex-wrap gap-3 actions">
+        <Button type="button" data-copy="command" size="lg">
+          <Icon name="copy" />{ro ? "Copiază comanda" : "Copy command"}
+        </Button>
+        <Button type="button" data-copy="url" size="lg" variant="outline">
+          <Icon name="link" />{ro ? "Copiază linkul" : "Copy link"}
+        </Button>
+        {demo && <Button asChild size="lg" variant="ghost"><a data-demo="" href={prefix + slug + "-demo.html"}>
+          <Icon name="play" />{ro ? "Încearcă demo-ul" : "Try demo"}
+        </a></Button>}
       </div>
       <span role="status" aria-live="polite" />
     </div>
     <nav className="resources" aria-label={name}>
+      <a data-direct="" href={prefix + file}>{ro ? "Link direct" : "Direct link"}</a>
       <a href={manual}>{ro ? "Ghid" : "Guide"}</a>
-      <a data-release="" href={release}>{ro ? "Fișierele versiunii" : "Release files"}</a>
-      <a data-hash="" href={prefix + file + ".sha256"} download>{ro ? "Sumă SHA-256" : "SHA-256"}</a>
+      <a data-hash="" href={prefix + file + ".sha256"} download>SHA-256</a>
     </nav>
   </article>;
 }
@@ -78,10 +78,10 @@ export function Catalogue({ entries, lang }: { entries: Entry[]; lang: Language 
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>{title + " · micovi"}</title>
-      <link rel="stylesheet" href={prefix + "site.css?v=2"} />
+      <link rel="stylesheet" href={prefix + "site.css?v=3"} />
       <link rel="alternate" hrefLang="ro" href={prefix + "ro/"} />
       <link rel="alternate" hrefLang="en" href={prefix} />
-      <script src={prefix + "site.js?v=2"} defer />
+      <script src={prefix + "site.js?v=3"} defer />
     </head>
     <body>
       <header>

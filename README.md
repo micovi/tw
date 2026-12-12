@@ -10,6 +10,12 @@ An independent collection of tools for planning villages in Tribal Wars. Each sc
 
 ## Try Village Simulator
 
+Copy the jQuery command for the latest stable release or [choose a specific version](https://micovi.github.io/tw/#village-simulator).
+
+```js
+$.getScript("https://micovi.github.io/tw/village-simulator.js");
+```
+
 [Try the browser demo](https://micovi.github.io/tw/village-simulator-demo.html) · [Direct JavaScript link](https://micovi.github.io/tw/village-simulator.js)
 
 **[Download the offline demo](https://github.com/micovi/tw/releases/download/village-simulator-v1.0.0/village-simulator-demo.html)** and open the HTML file in a browser. It uses synthetic data. You can try every tab without an account or browser extension. The demo's costs and timings are illustrative.

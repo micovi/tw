@@ -41,34 +41,48 @@ test("both languages include the demo, a direct link and pinned versions", () =>
   }
 });
 
-test("choosing an older release updates copy, download and digest and hides a missing demo", async () => {
-  const base = "https://micovi.github.io/tw/";
-  const w = new Window({ url: base + "ro/", settings: { disableCSSFileLoading: true, disableJavaScriptFileLoading: true } });
-  try {
-    const html = renderToStaticMarkup(<Catalogue lang="ro" entries={[{
-      slug: "example", name: "Example", version: "2.0.0", versions: ["2.0.0", "1.0.0"],
-      demo: true, demos: ["2.0.0"], description: { en: "English intro", ro: "Descriere" },
-    }]} />);
-    const doc = w.document as unknown as Document;
-    doc.documentElement.lang = "ro";
-    doc.body.innerHTML = html.split("<body>")[1].split("</body>")[0];
-    let copied = "";
-    Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async (text: string) => { copied = text; } } });
-    w.eval(await Bun.file(import.meta.dir + "/site.js").text());
-    const select = doc.querySelector("select")!;
-    const choose = (index: number) => {
-      select.value = select.options[index].value;
-      select.dispatchEvent(new w.Event("change") as unknown as Event);
-      doc.querySelector("button")!.click();
-    };
-    choose(2);
-    const pinned = base + "releases/example/1.0.0/example.js";
-    expect(copied).toBe(pinned);
-    expect(doc.querySelector<HTMLAnchorElement>("[data-download]")?.href).toBe(pinned);
-    expect(doc.querySelector<HTMLAnchorElement>("[data-hash]")?.href).toBe(pinned + ".sha256");
-    expect(doc.querySelector<HTMLAnchorElement>("a[data-demo]")?.hidden).toBe(true);
-    choose(0);
-    expect(copied).toBe(base + "example.js");
-    expect(doc.querySelector<HTMLAnchorElement>("a[data-demo]")?.hidden).toBe(false);
-  } finally { await w.happyDOM.close(); }
-});
+for (const lang of ["en", "ro"] as const) {
+  test(lang + " copies the exact jQuery command or URL for the selected release", async () => {
+    const base = "https://micovi.github.io/tw/";
+    const w = new Window({ url: base + (lang === "ro" ? "ro/" : ""), settings: { disableCSSFileLoading: true, disableJavaScriptFileLoading: true } });
+    try {
+      const html = renderToStaticMarkup(<Catalogue lang={lang} entries={[{
+        slug: "example", name: "Example", version: "2.0.0", versions: ["2.0.0", "1.0.0"],
+        demo: true, demos: ["2.0.0"], description: { en: "English intro", ro: "Descriere" },
+      }]} />);
+      const doc = w.document as unknown as Document;
+      doc.documentElement.lang = lang;
+      doc.body.innerHTML = html.split("<body>")[1].split("</body>")[0];
+      expect(doc.querySelector("code")?.textContent).toBe('$.getScript("' + base + 'example.js");');
+      expect(doc.querySelector("a[download][href$='.js']")).toBeNull();
+      let copied = "";
+      const clipboard = { writeText: async (text: string) => { copied = text; } };
+      Object.defineProperty(w.navigator, "clipboard", { value: clipboard });
+      w.eval(await Bun.file(import.meta.dir + "/site.js").text());
+      const select = doc.querySelector("select")!;
+      const command = doc.querySelector<HTMLButtonElement>("[data-copy=command]")!;
+      const link = doc.querySelector<HTMLButtonElement>("[data-copy=url]")!;
+      for (const index of [0, 2, 1, 0]) {
+        select.value = select.options[index].value;
+        select.dispatchEvent(new w.Event("change") as unknown as Event);
+        const version = index === 2 ? "1.0.0" : "2.0.0";
+        const url = base + (index ? "releases/example/" + version + "/" : "") + "example.js";
+        command.click();
+        expect(copied).toBe('$.getScript("' + url + '");');
+        link.click();
+        expect(copied).toBe(url);
+        expect(doc.querySelector<HTMLAnchorElement>("[data-direct]")?.href).toBe(url);
+        expect(doc.querySelector<HTMLAnchorElement>("[data-hash]")?.href).toBe(url + ".sha256");
+        expect(doc.querySelector("[data-release]")?.textContent).toBe("v" + version);
+        expect(doc.querySelector<HTMLAnchorElement>("a[data-demo]")?.hidden).toBe(index === 2);
+        await Bun.sleep(0);
+      }
+      clipboard.writeText = async () => { throw Error("Permission denied"); };
+      for (const button of [command, link]) {
+        button.click();
+        await Bun.sleep(0);
+        expect(w.getSelection()?.toString()).toBe(button === command ? '$.getScript("' + base + 'example.js");' : base + "example.js");
+      }
+    } finally { await w.happyDOM.close(); }
+  });
+}

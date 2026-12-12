@@ -10,6 +10,12 @@ O colecție independentă de instrumente pentru planificarea satelor în Triburi
 
 ## Încearcă simulatorul
 
+Copiază comanda jQuery pentru ultima versiune stabilă sau [alege o versiune fixă](https://micovi.github.io/tw/ro/#village-simulator).
+
+```js
+$.getScript("https://micovi.github.io/tw/village-simulator.js");
+```
+
 [Încearcă demo-ul în browser](https://micovi.github.io/tw/village-simulator-demo.html) · [Link direct la JavaScript](https://micovi.github.io/tw/village-simulator.js)
 
 **[Descarcă demo-ul offline](https://github.com/micovi/tw/releases/download/village-simulator-v1.0.0/village-simulator-demo.html)** și deschide fișierul HTML în browser. Poți încerca toate taburile fără cont sau extensie. Datele sunt fictive, iar costurile și duratele au rol ilustrativ.
