@@ -1,6 +1,6 @@
 # Scripturi pentru Triburile
 
-[English](README.md) · [Versiuni](https://github.com/micovi/tw/releases)
+[English](README.md) · [Pagina scripturilor](https://micovi.github.io/tw/ro/) · [Versiuni](https://github.com/micovi/tw/releases)
 
 O colecție independentă de instrumente pentru planificarea satelor în Triburile. Fiecare script are propriul cod, propriul ghid și versiuni separate.
 
@@ -9,6 +9,8 @@ O colecție independentă de instrumente pentru planificarea satelor în Triburi
 | [Village Simulator](scripts/village-simulator/README.ro.md) | Compari nivelurile clădirilor, trupele, costurile și timpii de recrutare. Salvezi și duplici profiluri. | Română, English | [1.0.0](https://github.com/micovi/tw/releases/tag/village-simulator-v1.0.0) |
 
 ## Încearcă simulatorul
+
+[Încearcă demo-ul în browser](https://micovi.github.io/tw/village-simulator-demo.html) · [Link direct la JavaScript](https://micovi.github.io/tw/village-simulator.js)
 
 **[Descarcă demo-ul offline](https://github.com/micovi/tw/releases/download/village-simulator-v1.0.0/village-simulator-demo.html)** și deschide fișierul HTML în browser. Poți încerca toate taburile fără cont sau extensie. Datele sunt fictive, iar costurile și duratele au rol ilustrativ.
 
@@ -31,3 +33,7 @@ Deschide adresa locală afișată în terminal. Comanda `bun run build village-s
 - `tools/` conține comenzile pentru compilare și previzualizare.
 
 Consultă [licențele componentelor externe](THIRD_PARTY_NOTICES.md). Triburile este un joc InnoGames. Acest proiect este independent de InnoGames.
+
+## Publicarea pe GitHub Pages
+
+Adaugă descrierile în engleză și română în `script.json`. Publică o versiune stabilă cu eticheta `<nume>-v<major>.<minor>.<patch>` și fișierele `<nume>.js`, `<nume>.js.sha256` și, opțional, `<nume>-demo.html`. Pagina verifică fișierele din Releases. Linkul direct urmărește cea mai mare versiune stabilă. Selectează o versiune în pagină pentru un link fix.

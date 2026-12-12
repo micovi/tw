@@ -1,6 +1,6 @@
 # Tribal Wars scripts
 
-[Română](README.ro.md) · [Releases](https://github.com/micovi/tw/releases)
+[Română](README.ro.md) · [Script catalogue](https://micovi.github.io/tw/) · [Releases](https://github.com/micovi/tw/releases)
 
 An independent collection of tools for planning villages in Tribal Wars. Each script has its own source, documentation and version.
 
@@ -9,6 +9,8 @@ An independent collection of tools for planning villages in Tribal Wars. Each sc
 | [Village Simulator](scripts/village-simulator/) | Compare building levels, army sizes, costs and recruitment times. Save and duplicate plans. | English, Română | [1.0.0](https://github.com/micovi/tw/releases/tag/village-simulator-v1.0.0) |
 
 ## Try Village Simulator
+
+[Try the browser demo](https://micovi.github.io/tw/village-simulator-demo.html) · [Direct JavaScript link](https://micovi.github.io/tw/village-simulator.js)
 
 **[Download the offline demo](https://github.com/micovi/tw/releases/download/village-simulator-v1.0.0/village-simulator-demo.html)** and open the HTML file in a browser. It uses synthetic data. You can try every tab without an account or browser extension. The demo's costs and timings are illustrative.
 
@@ -33,3 +35,7 @@ Open the local address printed by the preview command. To build just the simulat
 To add a script, create a directory with `script.json`, `index.tsx` and `styles.css`, then add its tests and guide. The build discovers each manifest automatically. Use a distinct panel ID and storage prefix, and tag releases as `<slug>-v<version>`.
 
 See [third-party notices](THIRD_PARTY_NOTICES.md). Tribal Wars is a game by InnoGames. This project is independent of InnoGames.
+
+## Publishing to GitHub Pages
+
+Provide English and Romanian descriptions in `script.json`. Publish a stable GitHub release tagged `<slug>-v<major>.<minor>.<patch>` with `<slug>.js`, `<slug>.js.sha256` and optionally `<slug>-demo.html`. The Pages workflow verifies release assets and publishes their exact bytes. The direct link follows the highest stable version per script. Select a version on the site to pin its URL. Run `bun run pages` with an authenticated GitHub CLI to generate the same catalogue locally.
