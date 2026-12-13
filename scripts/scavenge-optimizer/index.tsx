@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { detectCaptcha } from "../../shared/captcha-detector";
 import { openPanel, panelContent } from "../../shared/panel";
 import { Button } from "../../shared/ui/button";
 import { NumberSetting } from "../../shared/number-setting";
@@ -36,6 +37,26 @@ function Recommendation({ slot, squad, enabled, toggle }: {
     if (target.host.parentNode !== slot.card) slot.card.append(target.host);
   });
   useLayoutEffect(() => () => target.host.remove(), [target]);
+  useLayoutEffect(() => {
+    if (document.documentElement.dataset.demo) return;
+    // Leave room for the game's bottom-aligned actions even when they wrap.
+    target.host.style.paddingBottom = "38px";
+    let footer = slot.card.querySelector<HTMLElement>(".free_send_button");
+    while (footer && footer !== slot.card && getComputedStyle(footer).position !== "absolute") {
+      footer = footer.parentElement;
+    }
+    if (!footer || footer === slot.card || !window.ResizeObserver) return;
+    const actions = footer;
+    const measure = () => {
+      const bottom = parseFloat(getComputedStyle(actions).bottom) || 0;
+      const space = Math.ceil(actions.getBoundingClientRect().height + bottom + 6);
+      target.host.style.paddingBottom = Math.max(38, space) + "px";
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(actions);
+    return () => observer.disconnect();
+  }, [target, slot]);
   const rank = ranks[slot.id];
   return createPortal(<article lang="en" aria-label={"Recommendation for option " + rank}
     onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
@@ -79,9 +100,9 @@ function Planner({ data, closed, reload, close }: {
   const hourly = plan.reduce((sum,s) => sum + perHour(s), 0);
   const last = Math.max(0, ...plan.map(s => s.seconds));
   const warning = !selected.length
-    ? slots.some(s => !s.status) ? "Select at least one scavenging option." : "No free options. Refresh after a squad returns or an option unlocks."
+    ? slots.some(s => !s.status) ? "Select at least one scavenging option." : "No free options. The plan will update when a squad returns or an option unlocks."
     : population < data.minimum ? "Choose troops with at least " + data.minimum + " population after reserves."
-    : !plan.length ? "No valid plan. Refresh the scavenging screen and try again." : "";
+    : !plan.length ? "No valid plan for the current troops and options." : "";
   return <>
     <header>
       <Compass/><h2 id="heading">Scavenge Optimizer</h2>
@@ -89,16 +110,16 @@ function Planner({ data, closed, reload, close }: {
         className="w-16" onChange={setPercent} />%</label>
       <Button type="button" size="sm" variant="outline" aria-expanded={editing} aria-controls="reserves"
         onClick={() => setEditing(!editing)}>Troops &amp; reserves <span aria-hidden="true">{editing ? "▴" : "▾"}</span></Button>
-      <Button type="button" size="sm" onClick={reload}>{data.demo ? "Reset" : "Refresh"}</Button>
+      {data.demo && <Button type="button" size="sm" onClick={reload}>Reset</Button>}
       <Button type="button" size="icon" variant="ghost" aria-label="Close" onClick={close}>×</Button>
     </header>
     <div id="reserves" hidden={!editing}>
-      <div className="unit-grid">{units.map(unit => {
+      <div className={data.demo ? "unit-grid" : "unit-grid compact"}>{units.map(unit => {
         const label = types[unit.id][0];
         const update = (patch: Partial<typeof unit>) => setChanges({...changes, [unit.id]: {...changes[unit.id], ...patch}});
         return <div key={unit.id}>
-          <label><input type="checkbox" checked={unit.enabled} onChange={() => update({enabled:!unit.enabled})}/>
-            <GameIcon unit={unit.id}/>{label}</label>
+          <label title={label}><input type="checkbox" aria-label={label} checked={unit.enabled} onChange={() => update({enabled:!unit.enabled})}/>
+            <GameIcon unit={unit.id} size={20}/><span>{label}</span></label>
           <label>Home {data.demo ? <NumberSetting label={label + " at home"} min={0} max={100000} value={unit.count}
             onChange={count => update({ count })}/> : <b>{format(unit.count)}</b>}</label>
           <label>Keep <NumberSetting label={label + " reserve"} min={0} max={100000} disabled={!unit.enabled} value={unit.keep}
@@ -118,34 +139,64 @@ function Planner({ data, closed, reload, close }: {
   </>;
 }
 
+function snapshot() {
+  try { return readScreen(); } catch { return null; }
+}
+
+function sameScreen(previous: Snapshot, next: Snapshot) {
+  return previous.minimum === next.minimum && JSON.stringify(previous.army) === JSON.stringify(next.army)
+    && previous.slots.length === next.slots.length && previous.slots.every((slot, i) => {
+      const other = next.slots[i];
+      return slot.id === other.id && slot.card === other.card && slot.status === other.status
+        && slot.lootFactor === other.lootFactor && !!slot.card.querySelector("[data-tw-recommendation]");
+    });
+}
+
 function Optimizer() {
   const [revision, setRevision] = useState(0);
   const [closed, setClosed] = useState(false);
-  const data = useMemo(() => { try { return readScreen(); } catch { return null; } }, [revision]);
+  const [data, setData] = useState(snapshot);
+  const [waiting, setWaiting] = useState(!data);
+  // Retain the planner's settings across transient redraws of the game.
+  function sync(force = false) {
+    const next = snapshot();
+    if (!next) { setWaiting(true); return; }
+    if (force || waiting || !data || !sameScreen(data, next)) {
+      placeOptimizer(document.getElementById(panelId)!);
+      setData(next);
+      setWaiting(false);
+    }
+  }
   function reload() {
-    placeOptimizer(document.getElementById(panelId)!);
+    sync(true);
     setRevision(n => n + 1);
     setClosed(false);
   }
   useLayoutEffect(() => {
     const host = document.getElementById(panelId)!;
+    if (!host) return;
+    host.hidden = closed;
     host.addEventListener(reopen, reload);
-    return () => host.removeEventListener(reopen, reload);
-  }, []);
-  useLayoutEffect(() => {
-    document.getElementById(panelId)!.hidden = closed;
-  }, [closed]);
+    const timer = closed || data?.demo ? undefined : window.setInterval(() => {
+      if (!host.isConnected || detectCaptcha().found) { setClosed(true); return; }
+      sync();
+    }, 1000);
+    return () => {
+      window.clearInterval(timer);
+      host.removeEventListener(reopen, reload);
+    };
+  }, [closed, data, waiting]);
   const close = () => setClosed(true);
   return <section hidden={closed} lang="en" aria-label="Scavenge Optimizer"
     onKeyDown={event => {
       event.stopPropagation();
       if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
     }} onKeyUp={event => event.stopPropagation()}>
-    {data ? <GameGraphics key={data.demo ? revision : "live"}>
-      <Planner data={data} closed={closed} reload={reload} close={close}/>
-    </GameGraphics> : <div className="notice">
+    {data && <div hidden={waiting}><GameGraphics key={data.demo ? revision : "live"}>
+      <Planner data={data} closed={closed || waiting} reload={reload} close={close}/>
+    </GameGraphics></div>}
+    {waiting && <div className="notice">
       <p role="alert">Open Rally point → Scavenging in a single village and wait for the troops and options to load.</p>
-      <Button type="button" size="sm" onClick={reload}>Retry</Button>
       <Button type="button" size="sm" variant="outline" onClick={close}>Close</Button>
     </div>}
   </section>;

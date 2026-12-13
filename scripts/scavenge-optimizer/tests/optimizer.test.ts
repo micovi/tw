@@ -40,6 +40,20 @@ test("bundle reads one village, respects reserves and option states and never wr
   const w = new Window({url:"https://world.example/game.php?screen=place&mode=scavenge"});
   try {
     let calls = 0;
+    const timers = new Map<number, () => void>();
+    let token = 0;
+    Object.assign(w, {
+      setInterval(fn: () => void, ms: number) {
+        expect(ms).toBe(1000);
+        timers.set(++token, fn);
+        return token;
+      },
+      clearInterval(id: number) { timers.delete(id); },
+    });
+    function tick() {
+      expect(timers.size).toBe(1);
+      [...timers.values()][0]();
+    }
     const native = options();
     native[1].isLocked = () => true;
     native[2].isUnlocking = () => true;
@@ -64,7 +78,7 @@ test("bundle reads one village, respects reserves and option states and never wr
     form.onsubmit = () => { calls++; return false; };
     doc.body.append(form);
     const before = table.innerHTML;
-    w.eval(source);
+    tick();
     const input = () => root().querySelector<HTMLInputElement>('[aria-label="Spear fighter reserve"]')!;
     await until(()=>!!input());
     const host = doc.getElementById("tw-scavenge-optimizer")!;
@@ -76,8 +90,9 @@ test("bundle reads one village, respects reserves and option states and never wr
     expect(recommendation(2).querySelector("label")?.textContent).toContain("Unlocking");
     expect(recommendation(3).querySelector("label")?.textContent).toContain("Away");
     expect(recommendation(4).querySelector(".troops dd")?.textContent).toBe("1,000");
+    expect(root().textContent).not.toContain("Refresh");
     optionsRow.querySelector("[data-tw-recommendation]")!.remove();
-    w.eval(source);
+    tick();
     await until(()=>optionsRow.querySelectorAll("[data-tw-recommendation]").length === 4);
     expect(root().getElementById("reserves")!.hidden).toBe(true);
     root().querySelector<HTMLButtonElement>("[aria-controls=reserves]")!.click();
@@ -86,12 +101,26 @@ test("bundle reads one village, respects reserves and option states and never wr
     Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,"value")!.set!.call(input(),"995");
     input().dispatchEvent(new w.Event("input",{bubbles:true}) as unknown as Event);
     await until(()=>!!root().querySelector('[role=status]')?.textContent?.includes("population"));
+    const home = table.querySelector("a")!;
+    home.textContent = "(1.100)";
+    tick();
+    await until(()=>recommendation(4).querySelector(".troops dd")?.textContent === "105");
+    expect(input().value).toBe("995");
+    native[4].hasActiveSquad = () => true;
+    tick();
+    await until(()=>!!recommendation(4).querySelector("input")?.disabled);
+    native[4].hasActiveSquad = () => false;
+    home.textContent = "(1.000)";
+    tick();
+    await until(()=>!!root().querySelector('[role=status]')?.textContent?.includes("population"));
     root().querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click();
     await until(()=>!!root().querySelector("section")!.hidden);
     expect(optionsRow.querySelector("[data-tw-recommendation]")).toBeNull();
+    expect(timers.size).toBe(0);
     w.eval(source);
     await until(()=>!root().querySelector("section")!.hidden);
     expect(input().value).toBe("995");
+    expect(timers.size).toBe(1);
     expect(optionsRow.querySelectorAll("[data-tw-recommendation]")).toHaveLength(4);
     recommendation(4).querySelector<HTMLInputElement>("input")!.click();
     await until(()=>!!root().querySelector('[role=status]')?.textContent?.includes("Select"));

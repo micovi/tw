@@ -1,6 +1,6 @@
 # Scavenge Optimizer
 
-[Try the demo](https://micovi.github.io/tw/scavenge-optimizer-demo.html) · [Script catalogue](https://micovi.github.io/tw/#scavenge-optimizer) · [Release files](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.1.0)
+[Try the demo](https://micovi.github.io/tw/scavenge-optimizer-demo.html) · [Script catalogue](https://micovi.github.io/tw/#scavenge-optimizer) · [Release files](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.2.0)
 
 Plan free scavenging trips for one village. The optimizer estimates the combined hourly haul when each squad leaves again as soon as it returns. It never fills the game's inputs or sends troops.
 
@@ -22,7 +22,7 @@ This release has no official approval for in-game use. Check your [market rules]
 $.getScript("https://micovi.github.io/tw/scavenge-optimizer.js");
 ```
 
-The script reads the single-village **Rally point → Scavenging** screen on launch or manual refresh. It excludes locked, unlocking and busy options. It uses the game's trip duration function and the available unit counts. Standard unit capacities, population costs and a minimum squad population of 10 are used when the page does not expose overrides. Use **Refresh** after sending a squad or when troops return. Settings persist until a page reload. Close the bar to remove the recommendations and run the script again to reopen it.
+The script reads the single-village **Rally point → Scavenging** screen once a second while the bar is open. It uses only data already on the page and makes no requests for game state. It excludes locked, unlocking and busy options. It uses the game's trip duration function and the available unit counts. Standard unit capacities, population costs and a minimum squad population of 10 are used when the page does not expose overrides. Recommendations update automatically when the available troops or options change. Settings persist until a page reload. Close the bar to stop updates and remove the recommendations and run the script again to reopen it.
 
 The optimizer compares several initial splits and moves whole units between options to improve hourly yield. It estimates a good allocation without guaranteeing a global optimum. Delays between trips, full warehouses, premium boosts and changes in the village can affect actual returns.
 

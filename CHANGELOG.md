@@ -1,5 +1,11 @@
 # Releases
 
+## Scavenge Optimizer 1.2.0
+
+- Check troop counts and option availability on the page once a second while the planner is open.
+- Preserve reserves and exclusions during updates. No game requests or troop dispatches.
+- Use compact troop controls with game icons and leave space for the game's action buttons.
+
 ## Scavenge Optimizer 1.1.0
 
 - Show a recommended squad, duration, haul and hourly estimate on each scavenging option.
