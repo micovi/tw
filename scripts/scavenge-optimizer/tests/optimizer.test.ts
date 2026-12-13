@@ -36,7 +36,7 @@ async function until(fn: () => boolean) {
   expect(fn()).toBe(true);
 }
 
-test("bundle reads one village, respects reserves and option states and never writes to the game", async () => {
+test("bundle reads one village, respects reserves and option states and leaves the form unchanged without Fill", async () => {
   const w = new Window({url:"https://world.example/game.php?screen=place&mode=scavenge"});
   try {
     let calls = 0;
@@ -126,6 +126,55 @@ test("bundle reads one village, respects reserves and option states and never wr
     await until(()=>!!root().querySelector('[role=status]')?.textContent?.includes("Select"));
     expect(doc.querySelectorAll("#tw-scavenge-optimizer")).toHaveLength(1);
     expect(table.innerHTML).toBe(before);
+    expect(calls).toBe(0);
+  } finally { await w.happyDOM.close(); }
+});
+
+test("Fill replaces the candidate for the chosen option only on click and never submits", async () => {
+  const w = new Window({url:"https://world.example/game.php?screen=place&mode=scavenge"});
+  try {
+    let calls = 0;
+    const native = options();
+    native[2].isLocked = () => true;
+    native[3].isUnlocking = () => true;
+    const doc = w.document as unknown as Document;
+    Object.assign(w, {game_data:{player:{id:5},village:{id:1}},ScavengeScreen:{village:{options:native}},
+      fetch: () => { calls++; throw Error("No requests expected"); }});
+    doc.body.innerHTML = '<form><table class="candidate-squad-widget"><tr>' +
+      ["knight","axe","light"].map((id,i)=>'<td><input class="unitsInput" name="'+id+'" value="1"><a class="units-entry-all">('+[1,368,101][i]+')</a></td>').join("") +
+      '</tr></table><div>' + [4,3,2,1].map(id=>'<div class="scavenge-option" data-option-id="'+id+'"><button type="submit">Start</button></div>').join("") +
+      '</div></form><input class="unitsInput" name="axe" value="77">';
+    doc.querySelector("form")!.onsubmit = () => { calls++; return false; };
+    doc.querySelectorAll("button").forEach(b=>b.onclick=()=>{ calls++; });
+    const field = (id: string) => doc.querySelector<HTMLInputElement>("table [name="+id+"]")!;
+    const card = (id: number) => doc.querySelector('[data-tw-recommendation="'+id+'"]')?.shadowRoot;
+    const fill = (id: number) => card(id)?.querySelector<HTMLButtonElement>(".fill");
+    let edits = 0;
+    field("axe").addEventListener("input",()=>edits++);
+    w.eval(source);
+    await until(()=>!!fill(1));
+    expect(fill(2)).toBeNull();
+    expect(fill(3)).toBeNull();
+    expect(edits).toBe(0);
+    expect(field("axe").value).toBe("1");
+    native[1].hasActiveSquad = () => true;
+    fill(1)!.click();
+    expect(edits).toBe(0);
+    native[1].hasActiveSquad = () => false;
+    field("light").readOnly = true;
+    fill(4)!.click();
+    expect(edits).toBe(0);
+    field("light").readOnly = false;
+    for (const id of [1,4]) {
+      const expected = [...card(id)!.querySelectorAll(".troops dd")].map(el=>el.textContent === "—" ? "0" : el.textContent);
+      fill(id)!.click();
+      await until(()=>!!fill(id)?.textContent?.includes("Filled"));
+      expect([field("axe").value,field("light").value]).toEqual(expected);
+      expect(field("knight").value).toBe("0");
+    }
+    expect(fill(1)?.textContent).toBe("Fill");
+    expect(edits).toBe(2);
+    expect(doc.querySelector<HTMLInputElement>("body > input")?.value).toBe("77");
     expect(calls).toBe(0);
   } finally { await w.happyDOM.close(); }
 });

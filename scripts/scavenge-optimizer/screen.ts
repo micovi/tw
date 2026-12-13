@@ -1,4 +1,4 @@
-import type { ScavengeSlot, Troop } from "./optimizer";
+import type { ScavengeAllocation, ScavengeSlot, Troop } from "./optimizer";
 
 export const types = {
   spear: ["Spear fighter", 25, 1], sword: ["Swordsman", 15, 1], axe: ["Axeman", 10, 1],
@@ -78,4 +78,25 @@ export function placeOptimizer(host: HTMLElement) {
     }
   }
   if (table.nextElementSibling !== host) table.after(host);
+}
+
+/** Replace the candidate counts only in response to a player's Fill click. */
+export function fillSquad(squad: ScavengeAllocation, data: Snapshot): boolean {
+  const widgets = document.querySelectorAll("table.candidate-squad-widget");
+  if (widgets.length !== 1) return false;
+  const inputs = [...widgets[0].querySelectorAll<HTMLInputElement>("input.unitsInput")];
+  const names = new Set(inputs.map(field => field.name));
+  if (names.size !== inputs.length || names.size !== data.army.length ||
+      data.army.some(unit => !names.has(unit.id))) return false;
+
+  // Check all fields before changing any of them, including excluded units.
+  const entries = inputs.map(field => ({ field, count: squad.units[field.name] ?? 0 }));
+  if (entries.some(({ field, count }) => !Number.isSafeInteger(count) || count < 0 ||
+      ((field.matches(":disabled") || field.readOnly) && (count > 0 || Number(field.value) !== 0)))) return false;
+  const editable = entries.filter(({ field }) => !field.matches(":disabled") && !field.readOnly);
+  for (const { field, count } of editable) field.value = String(count);
+  for (const { field } of editable) {
+    for (const type of ["input", "change", "keyup"]) field.dispatchEvent(new Event(type, { bubbles: true }));
+  }
+  return true;
 }

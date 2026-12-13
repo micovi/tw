@@ -1,8 +1,8 @@
 # Scavenge Optimizer
 
-[Try the demo](https://micovi.github.io/tw/scavenge-optimizer-demo.html) · [Script catalogue](https://micovi.github.io/tw/#scavenge-optimizer) · [Release files](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.2.0)
+[Try the demo](https://micovi.github.io/tw/scavenge-optimizer-demo.html) · [Script catalogue](https://micovi.github.io/tw/#scavenge-optimizer) · [Release files](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.3.0)
 
-Plan free scavenging trips for one village. The optimizer estimates the combined hourly haul when each squad leaves again as soon as it returns. It never fills the game's inputs or sends troops.
+Plan free scavenging trips for one village. The optimizer estimates the combined hourly haul when each squad leaves again as soon as it returns. Use **Fill** to copy one recommended squad into the troop fields. The script never sends troops.
 
 ## Try a plan
 
@@ -11,8 +11,9 @@ Plan free scavenging trips for one village. The optimizer estimates the combined
 3. Set **Keep** for each unit. The percentage applies separately to each remaining troop count, rounded down.
 4. Use the checkbox on each option to include or exclude it. A checked option may receive no troops if a smaller number of squads gives a better hourly estimate.
 5. Compare recommendations directly on each option. **Haul** includes all resource types. **Duration** is specific to each squad. The whole plan's hourly estimate adds the unrounded rates before rounding.
+6. Click **Fill** on the option you want. This replaces the current selection, including setting unused units to zero. Review the counts and use the game's own button on that option to send the squad.
 
-**Reset** restores the demo army. Demo counts and durations are illustrative.
+**Reset** clears the demo selection and restores the demo army. Demo counts and durations are illustrative.
 
 ## In-game review
 
@@ -26,4 +27,4 @@ The script reads the single-village **Rally point → Scavenging** screen once a
 
 The optimizer compares several initial splits and moves whole units between options to improve hourly yield. It estimates a good allocation without guaranteeing a global optimum. Delays between trips, full warehouses, premium boosts and changes in the village can affect actual returns.
 
-No game actions, account polling or external data collection. Icons use the game's own graphics when available. The standalone demo needs no account or external assets.
+Automatic updates only change the recommendations. Troop fields change on a manual **Fill** click. There is no account polling or external data collection. Icons use the game's own graphics when available. The standalone demo needs no account or external assets.

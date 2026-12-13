@@ -7,7 +7,7 @@ import { NumberSetting } from "../../shared/number-setting";
 import { GameGraphics, GameIcon } from "../../shared/game-icon";
 import { format, duration } from "../../shared/format";
 import { optimizeScavenge, type ScavengeAllocation } from "./optimizer";
-import { placeOptimizer, readScreen, types, type Squad, type Snapshot } from "./screen";
+import { fillSquad, placeOptimizer, readScreen, types, type Squad, type Snapshot } from "./screen";
 
 const panelId = "tw-scavenge-optimizer";
 const reopen = "tw:scavenge-open";
@@ -25,7 +25,10 @@ function Compass() {
   </svg>;
 }
 
-function Recommendation({ slot, squad, enabled, toggle }: {
+type FillResult = { id: number; ok: boolean };
+
+function Recommendation({ slot, squad, enabled, toggle, fill, result }: {
+  fill: (squad: ScavengeAllocation) => void; result?: FillResult;
   slot: Squad; squad?: ScavengeAllocation; enabled: boolean; toggle: () => void;
 }) {
   const target = useMemo(() => {
@@ -77,6 +80,9 @@ function Recommendation({ slot, squad, enabled, toggle }: {
         <div><dt>Haul</dt><dd>{format(squad.loot)}</dd></div>
         <div><dt>Per hour</dt><dd>{format(Math.round(perHour(squad)))}</dd></div>
       </dl>
+      <Button className="fill" type="button" size="sm" aria-label={"Fill option " + rank}
+        onClick={() => fill(squad)}>{result?.ok ? "✓ Filled" : "Fill"}</Button>
+      {result && !result.ok && <p role="alert">Could not fill. Check the current troops and try again.</p>}
     </> : enabled && <p>No troops allocated</p>}
   </article>, target.mount);
 }
@@ -90,6 +96,28 @@ function Planner({ data, closed, reload, close }: {
   const units = data.army.map(unit => ({ ...unit, enabled: unit.id !== "knight", keep: 0, ...changes[unit.id] }));
   const slots = data.slots.map(slot => ({...slot, enabled: !slot.status && !excluded.includes(slot.id)}));
   const [percent, setPercent] = useState(100);
+  const [result, setResult] = useState<FillResult>();
+  useLayoutEffect(() => {
+    setResult(undefined);
+    const widget = document.querySelector("table.candidate-squad-widget");
+    const clear = () => setResult(undefined);
+    widget?.addEventListener("input", clear);
+    widget?.addEventListener("change", clear);
+    return () => {
+      widget?.removeEventListener("input", clear);
+      widget?.removeEventListener("change", clear);
+    };
+  }, [changes, excluded, percent, data, closed]);
+
+  function fill(squad: ScavengeAllocation) {
+    // Recheck the screen in case a squad left between one-second updates.
+    const current = snapshot();
+    const ok = !!current && !detectCaptcha().found && sameScreen(data, current)
+      && current.slots.some(slot => slot.id === squad.id && !slot.status)
+      && fillSquad(squad, current);
+    setResult({ id: squad.id, ok });
+  }
+
   const available = units.map(u => ({ ...u, count: u.enabled ? Math.floor(Math.max(0, u.count - u.keep) * percent / 100) : 0 }));
   const selected = slots.filter(s => s.enabled);
   const population = available.reduce((sum, u) => sum + u.count * u.pop, 0);
@@ -110,7 +138,10 @@ function Planner({ data, closed, reload, close }: {
         className="w-16" onChange={setPercent} />%</label>
       <Button type="button" size="sm" variant="outline" aria-expanded={editing} aria-controls="reserves"
         onClick={() => setEditing(!editing)}>Troops &amp; reserves <span aria-hidden="true">{editing ? "▴" : "▾"}</span></Button>
-      {data.demo && <Button type="button" size="sm" onClick={reload}>Reset</Button>}
+      {data.demo && <Button type="button" size="sm" onClick={() => {
+        document.querySelectorAll<HTMLInputElement>("table.candidate-squad-widget .unitsInput").forEach(field => field.value = "");
+        reload();
+      }}>Reset</Button>}
       <Button type="button" size="icon" variant="ghost" aria-label="Close" onClick={close}>×</Button>
     </header>
     <div id="reserves" hidden={!editing}>
@@ -134,7 +165,7 @@ function Planner({ data, closed, reload, close }: {
       <span>Last return in <b>{duration(last)}</b></span>
     </div>}
     {!closed && slots.map(slot => <Recommendation key={slot.id} slot={slot} enabled={slot.enabled}
-      squad={plan.find(p => p.id === slot.id)}
+      squad={plan.find(p => p.id === slot.id)} fill={fill} result={result?.id === slot.id ? result : undefined}
       toggle={() => setExcluded(slot.enabled ? [...excluded, slot.id] : excluded.filter(id => id !== slot.id))}/>)}
   </>;
 }

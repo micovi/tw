@@ -1,5 +1,11 @@
 # Releases
 
+## Scavenge Optimizer 1.3.0
+
+- Use **Fill** on a recommended squad to populate the troop fields. Sending stays manual.
+- Recheck availability before filling. Automatic updates leave the troop fields alone.
+- Try switching squads in the demo and see the selected troops above the optimizer.
+
 ## Scavenge Optimizer 1.2.0
 
 - Check troop counts and option availability on the page once a second while the planner is open.
