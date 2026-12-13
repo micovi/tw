@@ -1,9 +1,9 @@
 import { createContext, useContext, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import type { Building, Unit } from "../core/building-unit-calculator";
-import { RESOURCE_KEYS } from "../../../shared/game";
+import type { UnitName } from "./units";
+import { RESOURCE_KEYS } from "./game";
 
 type Resource = typeof RESOURCE_KEYS[number];
-type ImageProps = { building: Building } | { unit: Unit } | { resource: Resource };
+type ImageProps = { building: string } | { unit: UnitName | "militia" } | { resource: Resource };
 
 function graphicRoot(src: string) {
   try {

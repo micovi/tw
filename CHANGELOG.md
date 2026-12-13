@@ -1,5 +1,11 @@
 # Releases
 
+## Scavenge Optimizer 1.0.0
+
+- Compare single-village squad allocations with per-unit reserves and selectable options.
+- Show estimated resources per hour, haul and return times.
+- Try the self-contained demo with editable troop counts.
+
 ## Village Simulator 1.1.0
 
 - Use English on every game market and in the offline demo.

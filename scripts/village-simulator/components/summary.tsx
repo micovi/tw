@@ -1,14 +1,9 @@
 import { BUILDINGS, UNITS, type Building, type VillageEstimate } from "../core/building-unit-calculator";
 import { RESOURCE_KEYS, type Resources } from "../../../shared/game";
-import { GameIcon } from "./game-icon";
+import { GameIcon } from "../../../shared/game-icon";
 
-export const format = new Intl.NumberFormat("en-US").format;
-export function duration(seconds: number) {
-  const d = Math.floor(seconds / 86400);
-  const time = [seconds / 3600 % 24, seconds / 60 % 60, seconds % 60]
-    .map(n => String(Math.floor(n)).padStart(2, "0")).join(":");
-  return (d ? d + "d " : "") + time;
-}
+import { format, duration } from "../../../shared/format";
+export { format, duration };
 
 export function ResourceCells({ value }: { value: Resources | null }) {
   return <>{RESOURCE_KEYS.map(key => <td key={key}>{value ? format(value[key]) : "—"}</td>)}</>;

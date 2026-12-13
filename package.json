@@ -8,7 +8,7 @@
     "test": "bun run build && bun test scripts tools/pages",
     "check": "bun run typecheck && bun run test",
     "preview": "bun run demo && bun run tools/preview.ts",
-    "demo": "bun run build village-simulator && bun run tools/demo.ts",
+    "demo": "bun run build && bun run tools/demo.ts",
     "pages": "bun run tools/pages/build.tsx"
   },
   "dependencies": {

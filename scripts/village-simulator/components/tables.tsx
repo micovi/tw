@@ -6,7 +6,7 @@ import {
   type Bonus, type Levels, type Simulation, type VillageEstimate,
 } from "../core/building-unit-calculator";
 import { ResourceCells, ResourceHeaders, format, duration } from "./summary";
-import { GameIcon } from "./game-icon";
+import { GameIcon } from "../../../shared/game-icon";
 
 function RowName({ icon, label, requires }: { icon: ReactNode; label: string; requires: string }) {
   return <th scope="row">

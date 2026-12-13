@@ -6,7 +6,18 @@ An independent collection of tools for planning villages in Tribal Wars. Each sc
 
 | Script | What you can do | Release |
 | --- | --- | --- |
+| [Scavenge Optimizer](scripts/scavenge-optimizer/) | Split troops across free options and estimate the haul per hour. | [1.0.0](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.0.0) |
 | [Village Simulator](scripts/village-simulator/) | Compare building levels, army sizes, costs and recruitment times. Save and duplicate plans. | [1.1.0](https://github.com/micovi/tw/releases/tag/village-simulator-v1.1.0) |
+
+## Try Scavenge Optimizer
+
+[Try the demo](https://micovi.github.io/tw/scavenge-optimizer-demo.html) · [Copy the command](https://micovi.github.io/tw/#scavenge-optimizer) · [Guide](scripts/scavenge-optimizer/)
+
+Plan free scavenging trips for one village. Adjust reserves and compare estimated return times and hourly haul. All troop movements are manual. This release has no official approval for in-game use.
+
+```js
+$.getScript("https://micovi.github.io/tw/scavenge-optimizer.js");
+```
 
 ## Try Village Simulator
 
@@ -32,7 +43,7 @@ bun run check
 bun run preview
 ```
 
-Open the local address printed by the preview command. To build just the simulator, run `bun run build village-simulator`. The output is a self-contained JavaScript file and its SHA-256 checksum under `dist/`.
+Open either local address printed by the preview command. To build just the simulator, run `bun run build village-simulator`. The output is a self-contained JavaScript file and its SHA-256 checksum under `dist/`.
 
 - `scripts/<slug>/` contains an entry point, styles, metadata, tests and a guide for one script.
 - `shared/` contains common game types, panel mounting, UI controls and theme tokens.

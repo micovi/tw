@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { GameGraphics, GameIcon } from "./game-icon";
+import { GameGraphics, GameIcon } from "../../../shared/game-icon";
 import { BonusTable, BuildingTable, UnitTable } from "./tables";
 import { Button } from "../../../shared/ui/button";
 import { simulateVillage, type CalculatorWorld, type Levels } from "../core/building-unit-calculator";

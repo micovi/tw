@@ -81,7 +81,7 @@ export function Catalogue({ entries }: { entries: Entry[] }) {
         {entries.map(entry => <Script key={entry.slug} entry={entry} />)}
         <aside>
           <Icon name="info" />
-          <p>This script has no approval for in-game use yet.{" "}
+          <p>These scripts have no approval for in-game use yet.{" "}
             <a href="https://www.tribalwars.net/page/rules">
               Game rules
             </a>

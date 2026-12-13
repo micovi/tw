@@ -1,0 +1,5 @@
+{
+  "name": "Scavenge Optimizer",
+  "version": "1.0.0",
+  "description": "Split your troops between available scavenging options. Set reserves and compare estimated haul, trip duration and resources per hour."
+}
