@@ -7,7 +7,7 @@ import { NumberSetting } from "../../shared/number-setting";
 import { GameGraphics, GameIcon } from "../../shared/game-icon";
 import { format, duration } from "../../shared/format";
 import { optimizeScavenge, type ScavengeAllocation } from "./optimizer";
-import { fillSquad, placeOptimizer, readScreen, types, type Squad, type Snapshot } from "./screen";
+import { fillSquad, matchesSquad, placeOptimizer, readScreen, types, type Squad, type Snapshot } from "./screen";
 
 const panelId = "tw-scavenge-optimizer";
 const reopen = "tw:scavenge-open";
@@ -25,7 +25,7 @@ function Compass() {
   </svg>;
 }
 
-type FillResult = { id: number; ok: boolean };
+type FillResult = { squad: ScavengeAllocation; status: "checking" | "filled" | "failed" };
 
 function Recommendation({ slot, squad, enabled, toggle, fill, result }: {
   fill: (squad: ScavengeAllocation) => void; result?: FillResult;
@@ -81,8 +81,8 @@ function Recommendation({ slot, squad, enabled, toggle, fill, result }: {
         <div><dt>Per hour</dt><dd>{format(Math.round(perHour(squad)))}</dd></div>
       </dl>
       <Button className="fill" type="button" size="sm" aria-label={"Fill option " + rank}
-        onClick={() => fill(squad)}>{result?.ok ? "✓ Filled" : "Fill"}</Button>
-      {result && !result.ok && <p role="alert">Could not fill. Check the current troops and try again.</p>}
+        onClick={() => fill(squad)}>{result?.status === "checking" ? "Checking…" : result?.status === "filled" ? "✓ Filled" : "Fill"}</Button>
+      {result?.status === "failed" && <p role="alert">Squad not confirmed. Check troop counts and capacity before sending.</p>}
     </> : enabled && <p>No troops allocated</p>}
   </article>, target.mount);
 }
@@ -109,13 +109,22 @@ function Planner({ data, closed, reload, close }: {
     };
   }, [changes, excluded, percent, data, closed]);
 
+  useLayoutEffect(() => {
+    if (result?.status !== "checking") return;
+    const timer = window.setTimeout(() => {
+      const confirmed = matchesSquad(result.squad, data);
+      setResult({ squad: result.squad, status: confirmed ? "filled" : "failed" });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [result, data]);
+
   function fill(squad: ScavengeAllocation) {
     // Recheck the screen in case a squad left between one-second updates.
     const current = snapshot();
     const ok = !!current && !detectCaptcha().found && sameScreen(data, current)
       && current.slots.some(slot => slot.id === squad.id && !slot.status)
       && fillSquad(squad, current);
-    setResult({ id: squad.id, ok });
+    setResult({ squad, status: ok ? "checking" : "failed" });
   }
 
   const available = units.map(u => ({ ...u, count: u.enabled ? Math.floor(Math.max(0, u.count - u.keep) * percent / 100) : 0 }));
@@ -165,7 +174,7 @@ function Planner({ data, closed, reload, close }: {
       <span>Last return in <b>{duration(last)}</b></span>
     </div>}
     {!closed && slots.map(slot => <Recommendation key={slot.id} slot={slot} enabled={slot.enabled}
-      squad={plan.find(p => p.id === slot.id)} fill={fill} result={result?.id === slot.id ? result : undefined}
+      squad={plan.find(p => p.id === slot.id)} fill={fill} result={result?.squad.id === slot.id ? result : undefined}
       toggle={() => setExcluded(slot.enabled ? [...excluded, slot.id] : excluded.filter(id => id !== slot.id))}/>)}
   </>;
 }

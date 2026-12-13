@@ -178,3 +178,50 @@ test("Fill replaces the candidate for the chosen option only on click and never 
     expect(calls).toBe(0);
   } finally { await w.happyDOM.close(); }
 });
+
+test("Fill survives native redraws after each unit and verifies the displayed capacity", async () => {
+  const w = new Window({url:"https://world.example/game.php?screen=place&mode=scavenge"});
+  try {
+    const doc = w.document as unknown as Document;
+    const native = options();
+    Object.assign(w, {game_data:{player:{id:5},village:{id:1}},ScavengeScreen:{village:{options:native}}});
+    const names = ["spear", "axe", "light", "knight"];
+    const counts: Record<string,number> = {spear:0, axe:0, light:0, knight:0};
+    doc.body.innerHTML = '<table class="candidate-squad-widget vis"><tr>' +
+      names.map((name,i)=>'<td><input class="unitsInput input-nicer" name="'+name+'"><a class="units-entry-all">('+[0,650,250,1][i]+')</a></td>').join("") +
+      '<td class="carry-max">0</td></tr></table><div>' +
+      [1,2,3,4].map(id=>'<div class="scavenge-option" data-option-id="'+id+'"><a class="free_send_button">Start</a></div>').join("") +
+      '</div>';
+    const widget = doc.querySelector("table")!;
+    const carry = widget.querySelector(".carry-max")!;
+    let sends = 0, reject = false;
+    doc.querySelectorAll(".free_send_button").forEach(button=>button.addEventListener("click",()=>sends++));
+    const fields = () => [...widget.querySelectorAll<HTMLInputElement>("input")];
+    const render = () => {
+      for (const field of fields()) field.value = String(counts[field.name] || "");
+      const capacity = counts.axe * 10 + counts.light * 80;
+      carry.textContent = reject ? "0" : capacity.toLocaleString("de-DE");
+    };
+    widget.addEventListener("keyup", event => {
+      const field = event.target as HTMLInputElement;
+      counts[field.name] = Number(field.value);
+      render();
+    });
+    w.eval(source);
+    const card = (id: number) => doc.querySelector('[data-tw-recommendation="'+id+'"]')?.shadowRoot;
+    const button = (id: number) => card(id)?.querySelector<HTMLButtonElement>(".fill");
+    await until(()=>!!button(1));
+    for (const id of [1, 2]) {
+      const expected = [...card(id)!.querySelectorAll(".troops dd")].map(el=>Number(el.textContent) || 0);
+      button(id)!.click();
+      await until(()=>!!button(id)?.textContent?.includes("Filled"));
+      expect([counts.axe, counts.light]).toEqual(expected);
+      expect(Number(carry.textContent!.replace(/\D/g,""))).toBe(expected[0]*10 + expected[1]*80);
+    }
+    reject = true;
+    button(1)!.click();
+    await until(()=>!!card(1)?.querySelector('[role=alert]'));
+    expect(button(1)?.textContent).not.toContain("Filled");
+    expect(sends).toBe(0);
+  } finally { await w.happyDOM.close(); }
+});

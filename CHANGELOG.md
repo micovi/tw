@@ -1,5 +1,10 @@
 # Releases
 
+## Scavenge Optimizer 1.3.1
+
+- Apply troop counts individually so the game can redraw the selection after each edit.
+- Verify the fields and displayed capacity before confirming **Filled**. Sending stays manual.
+
 ## Scavenge Optimizer 1.3.0
 
 - Use **Fill** on a recommended squad to populate the troop fields. Sending stays manual.

@@ -93,10 +93,30 @@ export function fillSquad(squad: ScavengeAllocation, data: Snapshot): boolean {
   const entries = inputs.map(field => ({ field, count: squad.units[field.name] ?? 0 }));
   if (entries.some(({ field, count }) => !Number.isSafeInteger(count) || count < 0 ||
       ((field.matches(":disabled") || field.readOnly) && (count > 0 || Number(field.value) !== 0)))) return false;
-  const editable = entries.filter(({ field }) => !field.matches(":disabled") && !field.readOnly);
-  for (const { field, count } of editable) field.value = String(count);
-  for (const { field } of editable) {
-    for (const type of ["input", "change", "keyup"]) field.dispatchEvent(new Event(type, { bubbles: true }));
+  // A unit edit can redraw the entire row from the game's current selection.
+  // Commit one field at a time and look up the next one in the updated row.
+  for (const { field, count } of entries) {
+    if (field.matches(":disabled") || field.readOnly) continue;
+    const input = widgets[0].querySelector<HTMLInputElement>('input.unitsInput[name="' + field.name + '"]');
+    if (!input || input.matches(":disabled") || input.readOnly) return false;
+    const value = String(count);
+    if (input.value === value || (!input.value && !count)) continue;
+    input.value = value;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, key: value.slice(-1) }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
   }
   return true;
+}
+
+/** Check the rendered form after the game has processed the edit, including grouped thousands. */
+export function matchesSquad(squad: ScavengeAllocation, data: Snapshot): boolean {
+  const widget = document.querySelector("table.candidate-squad-widget");
+  if (!widget) return false;
+  const capacity = widget.querySelector(".carry-max");
+  if (capacity && Number(capacity.textContent?.replace(/\D/g, "")) !== squad.capacity) return false;
+  return data.army.every(({ id }) => {
+    const field = widget.querySelector<HTMLInputElement>('input.unitsInput[name="' + id + '"]');
+    return !!field && Number(field.value) === (squad.units[id] ?? 0);
+  });
 }

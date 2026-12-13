@@ -1,6 +1,6 @@
 # Scavenge Optimizer
 
-[Try the demo](https://micovi.github.io/tw/scavenge-optimizer-demo.html) · [Script catalogue](https://micovi.github.io/tw/#scavenge-optimizer) · [Release files](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.3.0)
+[Try the demo](https://micovi.github.io/tw/scavenge-optimizer-demo.html) · [Script catalogue](https://micovi.github.io/tw/#scavenge-optimizer) · [Release files](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.3.1)
 
 Plan free scavenging trips for one village. The optimizer estimates the combined hourly haul when each squad leaves again as soon as it returns. Use **Fill** to copy one recommended squad into the troop fields. The script never sends troops.
 
@@ -11,7 +11,7 @@ Plan free scavenging trips for one village. The optimizer estimates the combined
 3. Set **Keep** for each unit. The percentage applies separately to each remaining troop count, rounded down.
 4. Use the checkbox on each option to include or exclude it. A checked option may receive no troops if a smaller number of squads gives a better hourly estimate.
 5. Compare recommendations directly on each option. **Haul** includes all resource types. **Duration** is specific to each squad. The whole plan's hourly estimate adds the unrounded rates before rounding.
-6. Click **Fill** on the option you want. This replaces the current selection, including setting unused units to zero. Review the counts and use the game's own button on that option to send the squad.
+6. Click **Fill** on the option you want. This replaces the current selection, including setting unused units to zero. Wait for **✓ Filled**. The script checks the fields and the displayed carrying capacity when available. If it cannot confirm the squad, check the selection before sending. Review the counts and use the game's own button on that option to send the squad.
 
 **Reset** clears the demo selection and restores the demo army. Demo counts and durations are illustrative.
 
