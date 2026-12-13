@@ -5,7 +5,7 @@ import { sample, options } from "../scripts/scavenge-optimizer/tests/fixtures";
 
 const demos = [
   {slug: "village-simulator", title: "Village Simulator", event: "twr:calculator-reopen", button: "Open simulator"},
-  {slug: "scavenge-optimizer", title: "Scavenge Optimizer", event: "tw:scavenge-open", button: "Show optimizer"},
+  {slug: "scavenge-optimizer", title: "Kairos · Scavenge Optimizer", event: "tw:scavenge-open", button: "Show optimizer"},
 ];
 for (const demo of demos) await buildDemo(demo);
 

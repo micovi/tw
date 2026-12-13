@@ -6,13 +6,23 @@ import { Button } from "../../shared/ui/button";
 import { NumberSetting } from "../../shared/number-setting";
 import { GameGraphics, GameIcon } from "../../shared/game-icon";
 import { format, duration } from "../../shared/format";
-import { optimizeScavenge, type ScavengeAllocation } from "./optimizer";
+import { optimizeScavenge, type ScavengeGoal, type ScavengeAllocation } from "./optimizer";
 import { fillSquad, matchesSquad, placeOptimizer, readScreen, types, type Squad, type Snapshot } from "./screen";
 
 const panelId = "tw-scavenge-optimizer";
 const reopen = "tw:scavenge-open";
 const ranks = ["", "I", "II", "III", "IV"];
 const perHour = (s: ScavengeAllocation) => s.loot * 3600 / s.seconds;
+
+export function GoalSelector({ goal, onChange }: { goal: ScavengeGoal; onChange: (goal: ScavengeGoal) => void }) {
+  return <div className="scav-goal" role="group" aria-label="Scavenging goal">
+    {(["hourly", "equal"] as const).map(value =>
+      <Button key={value} type="button" size="sm" variant="ghost" aria-pressed={goal === value}
+        onClick={() => onChange(value)}>
+        {value === "hourly" ? "Max resources/hour" : "Equal return time"}
+      </Button>)}
+  </div>;
+}
 
 function Compass() {
   return <svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor">
@@ -95,6 +105,7 @@ function Planner({ data, closed, reload, close }: {
   const [excluded, setExcluded] = useState<number[]>([]);
   const units = data.army.map(unit => ({ ...unit, enabled: unit.id !== "knight", keep: 0, ...changes[unit.id] }));
   const slots = data.slots.map(slot => ({...slot, enabled: !slot.status && !excluded.includes(slot.id)}));
+  const [goal, setGoal] = useState<ScavengeGoal>("hourly");
   const [percent, setPercent] = useState(100);
   const [result, setResult] = useState<FillResult>();
   useLayoutEffect(() => {
@@ -107,7 +118,7 @@ function Planner({ data, closed, reload, close }: {
       widget?.removeEventListener("input", clear);
       widget?.removeEventListener("change", clear);
     };
-  }, [changes, excluded, percent, data, closed]);
+  }, [changes, excluded, percent, goal, data, closed]);
 
   useLayoutEffect(() => {
     if (result?.status !== "checking") return;
@@ -131,18 +142,19 @@ function Planner({ data, closed, reload, close }: {
   const selected = slots.filter(s => s.enabled);
   const population = available.reduce((sum, u) => sum + u.count * u.pop, 0);
   let plan: ScavengeAllocation[] = [];
-  try { plan = optimizeScavenge(available, selected, data.minimum); }
+  try { plan = optimizeScavenge(available, selected, data.minimum, goal); }
   catch { /* A changed game API should leave the controls usable. */ }
   const total = plan.reduce((sum,s) => sum + s.loot, 0);
-  const hourly = plan.reduce((sum,s) => sum + perHour(s), 0);
   const last = Math.max(0, ...plan.map(s => s.seconds));
+  const hourly = goal === "equal" && last ? total * 3600 / last : plan.reduce((sum,s) => sum + perHour(s), 0);
   const warning = !selected.length
     ? slots.some(s => !s.status) ? "Select at least one scavenging option." : "No free options. The plan will update when a squad returns or an option unlocks."
     : population < data.minimum ? "Choose troops with at least " + data.minimum + " population after reserves."
     : !plan.length ? "No valid plan for the current troops and options." : "";
   return <>
     <header>
-      <Compass/><h2 id="heading">Scavenge Optimizer</h2>
+      <Compass/><h2 id="heading">Kairos <span>· Scavenge Optimizer</span></h2>
+      <GoalSelector goal={goal} onChange={setGoal}/>
       <label>Use <NumberSetting label="Percentage after reserves" min={0} max={100} value={percent}
         className="w-16" onChange={setPercent} />%</label>
       <Button type="button" size="sm" variant="outline" aria-expanded={editing} aria-controls="reserves"
@@ -166,7 +178,7 @@ function Planner({ data, closed, reload, close }: {
             onChange={keep => update({keep})}/></label>
         </div>;
       })}</div>
-      <p>The percentage applies after reserves. Hourly estimates assume immediate repeat trips.</p>
+      <p>The percentage applies after reserves. {goal === "equal" ? "Squads leave together again after the last return." : "Each squad leaves again as soon as it returns."}</p>
     </div>
     {warning ? <p role="status">{warning}</p> : <div className="summary" aria-live="polite">
       <span><strong>{format(Math.round(hourly))}</strong> resources / hour</span>
@@ -227,7 +239,7 @@ function Optimizer() {
     };
   }, [closed, data, waiting]);
   const close = () => setClosed(true);
-  return <section hidden={closed} lang="en" aria-label="Scavenge Optimizer"
+  return <section hidden={closed} lang="en" aria-label="Kairos · Scavenge Optimizer"
     onKeyDown={event => {
       event.stopPropagation();
       if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();

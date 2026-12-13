@@ -1,5 +1,11 @@
 # Releases
 
+## Kairos · Scavenge Optimizer 1.4.0
+
+- Choose **Max resources/hour** or **Equal return time** above the options.
+- Compare independent trips with a shared return cycle. Switching goals preserves reserves and never fills or sends troops.
+- Keep the existing script and demo URLs.
+
 ## Scavenge Optimizer 1.3.1
 
 - Apply troop counts individually so the game can redraw the selection after each edit.

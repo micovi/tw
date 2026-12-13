@@ -106,6 +106,12 @@ test("bundle reads one village, respects reserves and option states and leaves t
     tick();
     await until(()=>recommendation(4).querySelector(".troops dd")?.textContent === "105");
     expect(input().value).toBe("995");
+    const goals = root().querySelectorAll<HTMLButtonElement>(".scav-goal button");
+    expect(goals[0].getAttribute("aria-pressed")).toBe("true");
+    goals[1].click();
+    await until(()=>goals[1].getAttribute("aria-pressed")==="true");
+    expect(input().value).toBe("995");
+    expect(table.querySelector("input")!.value).toBe("3");
     native[4].hasActiveSquad = () => true;
     tick();
     await until(()=>!!recommendation(4).querySelector("input")?.disabled);
@@ -224,4 +230,21 @@ test("Fill survives native redraws after each unit and verifies the displayed ca
     expect(button(1)?.textContent).not.toContain("Filled");
     expect(sends).toBe(0);
   } finally { await w.happyDOM.close(); }
+});
+
+test("both goals use the same army and respect the minimum for equal trips", () => {
+  const army = [{id:"axe",count:368,carry:10,pop:1},{id:"light",count:101,carry:80,pop:4}];
+  const two = [0.1,0.25].map((lootFactor,i) => ({id:i+1,lootFactor,
+    duration:(cap:number) => Math.round(1800 + (100 * (cap * lootFactor) ** 2) ** 0.45)}));
+  const hourly = optimizeScavenge(army, two, 10, "hourly");
+  const equal = optimizeScavenge(army, two, 10, "equal");
+  expect(equal.map(s=>s.seconds)).toEqual([5203,5203]);
+  expect(equal.map(s=>s.loot)).toEqual([840,840]);
+  expect(Math.round(hourly.reduce((n,s)=>n+3600*s.loot/s.seconds,0))).toBe(1208);
+  for (const plan of [hourly,equal]) {
+    for (const unit of army) expect(plan.reduce((n,s)=>n+s.units[unit.id],0)).toBe(unit.count);
+  }
+  expect(optimizeScavenge([{...army[0],count:19}], two, 10, "equal").map(s=>s.id)).toEqual([2]);
+  expect(optimizeScavenge([{...army[0],count:20}], two, 10, "equal").map(s=>s.units.axe)).toEqual([10,10]);
+  expect(optimizeScavenge([{...army[0],count:9}], two, 10, "equal")).toEqual([]);
 });
