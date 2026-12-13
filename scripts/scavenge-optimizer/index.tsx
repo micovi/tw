@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { openPanel } from "../../shared/panel";
+import { useLayoutEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { openPanel, panelContent } from "../../shared/panel";
 import { Button } from "../../shared/ui/button";
 import { NumberSetting } from "../../shared/number-setting";
 import { GameGraphics, GameIcon } from "../../shared/game-icon";
 import { format, duration } from "../../shared/format";
 import { optimizeScavenge, type ScavengeAllocation } from "./optimizer";
-import { readScreen, types, type Snapshot } from "./screen";
+import { placeOptimizer, readScreen, types, type Squad, type Snapshot } from "./screen";
 
+const panelId = "tw-scavenge-optimizer";
 const reopen = "tw:scavenge-open";
 const ranks = ["", "I", "II", "III", "IV"];
 const perHour = (s: ScavengeAllocation) => s.loot * 3600 / s.seconds;
@@ -22,8 +24,46 @@ function Compass() {
   </svg>;
 }
 
-function Planner({ data }: { data: Snapshot }) {
-  const [editing, setEditing] = useState(false);
+function Recommendation({ slot, squad, enabled, toggle }: {
+  slot: Squad; squad?: ScavengeAllocation; enabled: boolean; toggle: () => void;
+}) {
+  const target = useMemo(() => {
+    const host = document.createElement("div");
+    host.dataset.twRecommendation = String(slot.id);
+    return { host, mount: panelContent(host) };
+  }, [slot.card, slot.id]);
+  useLayoutEffect(() => {
+    if (target.host.parentNode !== slot.card) slot.card.append(target.host);
+  });
+  useLayoutEffect(() => () => target.host.remove(), [target]);
+  const rank = ranks[slot.id];
+  return createPortal(<article lang="en" aria-label={"Recommendation for option " + rank}
+    onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+    <label className="include">
+      <input type="checkbox" checked={enabled} disabled={!!slot.status}
+        aria-label={"Include option " + rank} onChange={toggle}/>
+      {slot.status || (enabled ? "Included" : "Excluded")}
+      <span>{Math.round(slot.lootFactor * 100)}%</span>
+    </label>
+    {squad ? <>
+      <dl className="troops">
+        {(Object.keys(squad.units) as (keyof typeof types)[]).map(id => <div key={id}>
+          <dt><GameIcon unit={id} size={16}/>{types[id][0]}</dt><dd>{squad.units[id] ? format(squad.units[id]) : '—'}</dd>
+        </div>)}
+      </dl>
+      <dl className="yield">
+        <div><dt>Duration</dt><dd>{duration(squad.seconds)}</dd></div>
+        <div><dt>Haul</dt><dd>{format(squad.loot)}</dd></div>
+        <div><dt>Per hour</dt><dd>{format(Math.round(perHour(squad)))}</dd></div>
+      </dl>
+    </> : enabled && <p>No troops allocated</p>}
+  </article>, target.mount);
+}
+
+function Planner({ data, closed, reload, close }: {
+  data: Snapshot; closed: boolean; reload: () => void; close: () => void;
+}) {
+  const [editing, setEditing] = useState(data.demo);
   const [changes, setChanges] = useState<Record<string, { count?: number; enabled?: boolean; keep?: number }>>({});
   const [excluded, setExcluded] = useState<number[]>([]);
   const units = data.army.map(unit => ({ ...unit, enabled: unit.id !== "knight", keep: 0, ...changes[unit.id] }));
@@ -38,86 +78,76 @@ function Planner({ data }: { data: Snapshot }) {
   const total = plan.reduce((sum,s) => sum + s.loot, 0);
   const hourly = plan.reduce((sum,s) => sum + perHour(s), 0);
   const last = Math.max(0, ...plan.map(s => s.seconds));
-  const columns = slots.map(slot => plan.find(p => p.id === slot.id));
   const warning = !selected.length
     ? slots.some(s => !s.status) ? "Select at least one scavenging option." : "No free options. Refresh after a squad returns or an option unlocks."
     : population < data.minimum ? "Choose troops with at least " + data.minimum + " population after reserves."
     : !plan.length ? "No valid plan. Refresh the scavenging screen and try again." : "";
   return <>
-    <div className="summary" aria-live="polite">
-      <div><strong>{format(Math.round(hourly))}</strong> resources / hour</div>
-      <span>{format(total)} haul across {plan.length} {plan.length === 1 ? "squad" : "squads"}</span>
-      <span>Last return in <b>{last ? duration(last) : "—"}</b></span>
-    </div>
-    <div className="switcher" role="group" aria-label="View">
-      <Button size="sm" variant={editing ? "default" : "outline"} aria-pressed={editing} onClick={() => setEditing(true)}>Troops</Button>
-      <Button size="sm" variant={!editing ? "default" : "outline"} aria-pressed={!editing} onClick={() => setEditing(false)}>Squads</Button>
-    </div>
-    <div className="settings">
+    <header>
+      <Compass/><h2 id="heading">Scavenge Optimizer</h2>
       <label>Use <NumberSetting label="Percentage after reserves" min={0} max={100} value={percent}
-        className="w-16" onChange={setPercent} />% after reserves</label>
-      <span className="hint">{data.demo ? "Edit counts to try a different army." : "Reserve troops to keep them at home."}</span>
+        className="w-16" onChange={setPercent} />%</label>
+      <Button type="button" size="sm" variant="outline" aria-expanded={editing} aria-controls="reserves"
+        onClick={() => setEditing(!editing)}>Troops &amp; reserves <span aria-hidden="true">{editing ? "▴" : "▾"}</span></Button>
+      <Button type="button" size="sm" onClick={reload}>{data.demo ? "Reset" : "Refresh"}</Button>
+      <Button type="button" size="icon" variant="ghost" aria-label="Close" onClick={close}>×</Button>
+    </header>
+    <div id="reserves" hidden={!editing}>
+      <div className="unit-grid">{units.map(unit => {
+        const label = types[unit.id][0];
+        const update = (patch: Partial<typeof unit>) => setChanges({...changes, [unit.id]: {...changes[unit.id], ...patch}});
+        return <div key={unit.id}>
+          <label><input type="checkbox" checked={unit.enabled} onChange={() => update({enabled:!unit.enabled})}/>
+            <GameIcon unit={unit.id}/>{label}</label>
+          <label>Home {data.demo ? <NumberSetting label={label + " at home"} min={0} max={100000} value={unit.count}
+            onChange={count => update({ count })}/> : <b>{format(unit.count)}</b>}</label>
+          <label>Keep <NumberSetting label={label + " reserve"} min={0} max={100000} disabled={!unit.enabled} value={unit.keep}
+            onChange={keep => update({keep})}/></label>
+        </div>;
+      })}</div>
+      <p>The percentage applies after reserves. Hourly estimates assume immediate repeat trips.</p>
     </div>
-    {warning && <p role="status">{warning}</p>}
-    <div className="ledger" data-edit={editing} tabIndex={0} role="region" aria-label="Troops and scavenging estimates">
-      <table>
-        <thead><tr>
-          <th scope="col">Troops</th><th scope="col">At home</th><th scope="col">Reserve</th>
-          {slots.map(s => <th scope="col" key={s.id}>
-            <label><input type="checkbox" checked={s.enabled} disabled={!!s.status} aria-label={"Option " + ranks[s.id]}
-              onChange={() => setExcluded(s.enabled ? [...excluded, s.id] : excluded.filter(id => id !== s.id))}/>
-              <b>{ranks[s.id]}</b></label><small>{s.status || Math.round(s.lootFactor * 100) + "% haul"}</small>
-          </th>)}
-        </tr></thead>
-        <tbody>{units.map(unit => {
-          const label = types[unit.id][0];
-          const update = (patch: Partial<typeof unit>) => setChanges({...changes, [unit.id]: {...changes[unit.id], ...patch}});
-          return <tr key={unit.id}>
-            <th scope="row"><label><input type="checkbox" checked={unit.enabled} onChange={() => update({enabled:!unit.enabled})}/>
-              <GameIcon unit={unit.id}/>{label}</label></th>
-            <td>{data.demo ? <NumberSetting label={label + " at home"} min={0} max={100000} value={unit.count}
-              onChange={count => update({ count })}/> : format(unit.count)}</td>
-            <td><NumberSetting label={label + " reserve"} min={0} max={100000} disabled={!unit.enabled} value={unit.keep}
-              onChange={keep => update({keep})}/></td>
-            {columns.map((s,i) => <td key={i}>{s?.units[unit.id] ? format(s.units[unit.id]) : <span className="empty">—</span>}</td>)}
-          </tr>;
-        })}</tbody>
-        <tfoot>
-          <tr><th scope="row" colSpan={3}>Trip duration</th>
-            {columns.map((s,i) => <td key={i}>{s ? <><span className="full-time">{duration(s.seconds)}</span><span className="short-time" title={duration(s.seconds)}>{Math.floor(s.seconds / 3600)}h {Math.floor(s.seconds / 60) % 60}m</span>
-              <meter min="0" max={last} value={s.seconds} aria-label={"Trip duration in seconds for option " + ranks[s.id]}/></> : "—"}</td>)}
-          </tr>
-          <tr><th scope="row" colSpan={3}>Haul per trip</th>{columns.map((s,i) => <td key={i}>{s ? format(s.loot) : "—"}</td>)}</tr>
-          <tr><th scope="row" colSpan={3}>Resources / hour</th>{columns.map((s,i) => <td key={i}>{s ? format(Math.round(perHour(s))) : "—"}</td>)}</tr>
-        </tfoot>
-      </table>
-    </div>
-    <footer>Hourly estimates assume each squad leaves again as soon as it returns. Send squads manually in the game.</footer>
+    {warning ? <p role="status">{warning}</p> : <div className="summary" aria-live="polite">
+      <span><strong>{format(Math.round(hourly))}</strong> resources / hour</span>
+      <span><b>{format(total)}</b> haul across {plan.length} {plan.length === 1 ? "squad" : "squads"}</span>
+      <span>Last return in <b>{duration(last)}</b></span>
+    </div>}
+    {!closed && slots.map(slot => <Recommendation key={slot.id} slot={slot} enabled={slot.enabled}
+      squad={plan.find(p => p.id === slot.id)}
+      toggle={() => setExcluded(slot.enabled ? [...excluded, slot.id] : excluded.filter(id => id !== slot.id))}/>)}
   </>;
 }
 
 function Optimizer() {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [revision, setRevision] = useState(0);
+  const [closed, setClosed] = useState(false);
   const data = useMemo(() => { try { return readScreen(); } catch { return null; } }, [revision]);
-  const reload = () => setRevision(n => n + 1);
-  useEffect(() => {
-    dialog.current?.showModal();
-    const open = () => { reload(); if (!dialog.current?.open) dialog.current?.showModal(); };
-    document.addEventListener(reopen, open);
-    return () => document.removeEventListener(reopen, open);
+  function reload() {
+    placeOptimizer(document.getElementById(panelId)!);
+    setRevision(n => n + 1);
+    setClosed(false);
+  }
+  useLayoutEffect(() => {
+    const host = document.getElementById(panelId)!;
+    host.addEventListener(reopen, reload);
+    return () => host.removeEventListener(reopen, reload);
   }, []);
-  return <dialog ref={dialog} lang="en" aria-labelledby="heading"
-    onKeyDown={event => event.stopPropagation()} onKeyUp={event => event.stopPropagation()}>
-    <header>
-      <Compass/><h1 id="heading">Scavenge Optimizer</h1>
-      <Button size="sm" variant="ghost" onClick={reload}>{data?.demo ? "Reset" : "Refresh"}</Button>
-      <Button size="icon" variant="ghost" aria-label="Close" onClick={() => dialog.current?.close()}>
-        <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg>
-      </Button>
-    </header>
-    {data ? <GameGraphics key={data.demo ? revision : "live"}><Planner data={data}/></GameGraphics> :
-      <p role="alert">Open Rally point → Scavenging in a single village. Wait for the troop counts to appear, then run the script again.</p>}
-  </dialog>;
+  useLayoutEffect(() => {
+    document.getElementById(panelId)!.hidden = closed;
+  }, [closed]);
+  const close = () => setClosed(true);
+  return <section hidden={closed} lang="en" aria-label="Scavenge Optimizer"
+    onKeyDown={event => {
+      event.stopPropagation();
+      if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
+    }} onKeyUp={event => event.stopPropagation()}>
+    {data ? <GameGraphics key={data.demo ? revision : "live"}>
+      <Planner data={data} closed={closed} reload={reload} close={close}/>
+    </GameGraphics> : <div className="notice">
+      <p role="alert">Open Rally point → Scavenging in a single village and wait for the troops and options to load.</p>
+      <Button type="button" size="sm" onClick={reload}>Retry</Button>
+      <Button type="button" size="sm" variant="outline" onClick={close}>Close</Button>
+    </div>}
+  </section>;
 }
-openPanel("tw-scavenge-optimizer", reopen, <Optimizer />);
+openPanel(panelId, reopen, <Optimizer />, placeOptimizer);

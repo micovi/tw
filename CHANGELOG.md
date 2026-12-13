@@ -1,5 +1,11 @@
 # Releases
 
+## Scavenge Optimizer 1.1.0
+
+- Show a recommended squad, duration, haul and hourly estimate on each scavenging option.
+- Adjust reserves and troop percentage above the options. Include or exclude each option in place.
+- Refresh the plan or close it without changing the game's inputs.
+
 ## Scavenge Optimizer 1.0.0
 
 - Compare single-village squad allocations with per-unit reserves and selectable options.

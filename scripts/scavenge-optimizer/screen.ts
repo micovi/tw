@@ -6,7 +6,7 @@ export const types = {
   heavy: ["Heavy cavalry", 50, 6], knight: ["Paladin", 100, 10],
 } as const;
 export type Unit = keyof typeof types;
-export type Squad = ScavengeSlot & { status: "Away" | "Locked" | "Unlocking" | "" };
+export type Squad = ScavengeSlot & { card: HTMLElement; status: "Away" | "Locked" | "Unlocking" | "" };
 export type Army = (Troop & { id: Unit })[];
 export type Snapshot = { army: Army; slots: Squad[]; minimum: number; demo: boolean };
 
@@ -44,12 +44,38 @@ export function readScreen(): Snapshot | null {
     const [, carry, pop] = types[id];
     army.push({ id, count: Number(digits), carry: positive(native?.carry, carry) * multiplier, pop: positive(native?.pop, pop) });
   });
-  const slots = Object.values(screen.village.options).map((option): Squad => ({
+  const cards = [...document.querySelectorAll<HTMLElement>(".scavenge-option")];
+  const options = Object.values(screen.village.options).sort((a,b) => a.base.id - b.base.id);
+  if (cards.length !== options.length) return null;
+  const explicitIds = cards.map(card => Number(card.dataset.optionId ?? card.dataset.id));
+  const identified = explicitIds.some(id => Number.isInteger(id) && id > 0);
+  const slots = options.map((option, i): Squad => ({
+    card: cards[identified ? explicitIds.indexOf(Number(option.base.id)) : i],
     id: Number(option.base.id), lootFactor: Number(option.base.loot_factor),
     status: option.isUnlocking() ? "Unlocking" : option.isLocked() ? "Locked" : option.hasActiveSquad() ? "Away" : "",
     duration: capacity => option.calcDurationSeconds(capacity),
-  })).sort((a,b) => a.id - b.id);
-  if (!army.length || !slots.length || slots.some(s => ![1,2,3,4].includes(s.id) || !(s.lootFactor > 0))) return null;
+  }));
+  if (!army.length || !slots.length || slots.some(s => !s.card || ![1,2,3,4].includes(s.id) || !(s.lootFactor > 0))) return null;
   return { army, slots, minimum: positive(screen.candidate_squad?.min_pop_to_send, 10),
     demo: document.documentElement.dataset.demo === "scavenge-optimizer" };
+}
+
+/** Keep the optimizer outside the native row of options, including when it uses flex or a grid. */
+export function placeOptimizer(host: HTMLElement) {
+  const table = document.querySelector("table.candidate-squad-widget");
+  if (!table) {
+    (document.getElementById("content_value") ?? document.body).prepend(host);
+    return;
+  }
+  let options = document.querySelector(".scavenge-option");
+  if (options && !table.contains(options)) {
+    const ancestors = new Set<Element>();
+    for (let p = table.parentElement; p; p = p.parentElement) ancestors.add(p);
+    while (options.parentElement && !ancestors.has(options.parentElement)) options = options.parentElement;
+    if (!options.matches("td, th, tr, tbody, thead, tfoot") && !options.contains(table)) {
+      if (host.nextElementSibling !== options) options.before(host);
+      return;
+    }
+  }
+  if (table.nextElementSibling !== host) table.after(host);
 }

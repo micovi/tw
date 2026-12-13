@@ -1,16 +1,16 @@
 # Scavenge Optimizer
 
-[Try the demo](https://micovi.github.io/tw/scavenge-optimizer-demo.html) · [Script catalogue](https://micovi.github.io/tw/#scavenge-optimizer) · [Release files](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.0.0)
+[Try the demo](https://micovi.github.io/tw/scavenge-optimizer-demo.html) · [Script catalogue](https://micovi.github.io/tw/#scavenge-optimizer) · [Release files](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.1.0)
 
 Plan free scavenging trips for one village. The optimizer estimates the combined hourly haul when each squad leaves again as soon as it returns. It never fills the game's inputs or sends troops.
 
 ## Try a plan
 
-1. Open the demo. Edit **At home** to model your army. On narrow screens, open **Troops** to edit counts and **Squads** to compare allocations.
+1. Open **Troops & reserves** in the bar above the options. Edit **Home** in the demo to model your army.
 2. Uncheck any unit type you want to keep at home. The paladin starts unchecked.
-3. Set **Reserve** for each unit. The percentage applies separately to each remaining troop count, rounded down.
-4. Choose the options to include. A checked option may receive no troops if a smaller number of squads gives a better hourly estimate.
-5. Compare the squad columns. **Haul per trip** includes all resource types. **Trip duration** is specific to each squad. The whole plan's hourly estimate adds the unrounded rates before rounding.
+3. Set **Keep** for each unit. The percentage applies separately to each remaining troop count, rounded down.
+4. Use the checkbox on each option to include or exclude it. A checked option may receive no troops if a smaller number of squads gives a better hourly estimate.
+5. Compare recommendations directly on each option. **Haul** includes all resource types. **Duration** is specific to each squad. The whole plan's hourly estimate adds the unrounded rates before rounding.
 
 **Reset** restores the demo army. Demo counts and durations are illustrative.
 
@@ -22,7 +22,7 @@ This release has no official approval for in-game use. Check your [market rules]
 $.getScript("https://micovi.github.io/tw/scavenge-optimizer.js");
 ```
 
-The script reads the single-village **Rally point → Scavenging** screen on launch or manual refresh. It excludes locked, unlocking and busy options. It uses the game's trip duration function and the available unit counts. Standard unit capacities, population costs and a minimum squad population of 10 are used when the page does not expose overrides. Refresh preserves the current settings until a page reload.
+The script reads the single-village **Rally point → Scavenging** screen on launch or manual refresh. It excludes locked, unlocking and busy options. It uses the game's trip duration function and the available unit counts. Standard unit capacities, population costs and a minimum squad population of 10 are used when the page does not expose overrides. Use **Refresh** after sending a squad or when troops return. Settings persist until a page reload. Close the bar to remove the recommendations and run the script again to reopen it.
 
 The optimizer compares several initial splits and moves whole units between options to improve hourly yield. It estimates a good allocation without guaranteeing a global optimum. Delays between trips, full warehouses, premium boosts and changes in the village can affect actual returns.
 

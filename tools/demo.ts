@@ -4,7 +4,7 @@ import { sample, options } from "../scripts/scavenge-optimizer/tests/fixtures";
 
 const demos = [
   {slug: "village-simulator", title: "Village Simulator", event: "twr:calculator-reopen", button: "Open simulator"},
-  {slug: "scavenge-optimizer", title: "Scavenge Optimizer", event: "tw:scavenge-open", button: "Open optimizer"},
+  {slug: "scavenge-optimizer", title: "Scavenge Optimizer", event: "tw:scavenge-open", button: "Show optimizer"},
 ];
 for (const demo of demos) await buildDemo(demo);
 
@@ -23,17 +23,32 @@ async function buildDemo({slug, title, event, button}: typeof demos[number]) {
     body { background:#e2c89b; color:#3e2a00; font:16px Arial; margin:0 }
     main { text-align:center; padding:2vh 1rem }
     button { padding:.75rem; cursor:pointer }
-    footer { position:fixed; bottom:3vh; text-align:center; width:100% }
+    footer { text-align:center; padding:16px; font-size:13px }
+    ${scavenging ? `
+    body { max-width:920px; padding:16px; margin:auto; background:#e4cca1; font:14px Arial,sans-serif; }
+    main { padding:0; text-align:left; }
+    h1 { font:600 24px Georgia,serif; margin:0 0 12px; }
+    .preview { padding:16px; background:#fff5da; border:1px solid #b7975a; }
+    .preview-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+    .preview:has(#tw-scavenge-optimizer:not([hidden])) .preview-top { display:none; }
+    .preview-top button { border:1px solid #77501b; border-radius:3px; color:#fff9ec; background:#795019; padding:5px 9px; }
+    .options { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .scavenge-option { background:#f4e4bc; border:1px solid #c1a264; text-align:center; padding:12px 0 0; min-width:0; }
+    @media (max-width:620px) { body { padding:4px; } .preview { padding:5px; } .options { grid-template-columns:repeat(2,1fr); } }
+    ` : "footer {position:fixed; inset:auto 0 3vh}"}
   </style>
 </head>
 <body>
-  <main>
-    <h1>${title}</h1>
-    <button id="open">${button}</button>
-  </main>
+  <main>${scavenging ? `<h1>Rally point · Scavenging</h1>
+    <div class="preview">
+    <div class="preview-top"><b>Scavenging options</b><button id="open">${button}</button></div>` :
+    `<h1>${title}</h1><button id="open">${button}</button>`}
   ${scavenging ? '<table hidden class="candidate-squad-widget"><tr>' + Object.entries(sample).map(([id,count]) =>
     '<td><input class="unitsInput" name="'+id+'"><a class="units-entry-all">('+count+')</a></td>').join("") + '</tr></table>' : ""}
-  <footer>Demo · Synthetic data</footer>
+  ${scavenging ? '<div class="options">' + Object.values(options()).map(o =>
+    '<div class="scavenge-option" data-option-id="'+o.base.id+'"><strong>Option ' + ["I","II","III","IV"][o.base.id - 1] + '</strong></div>').join("") + '</div></div>' : ""}
+  </main>
+  <footer>${title} · Demo</footer>
   <script>
     const game_data = window.game_data = ${JSON.stringify(metadata("en_DK"))};
     ${scavenging ? "window.ScavengeScreen = { village: { options: (" + options.toString() + ")() } };" : `
@@ -45,7 +60,7 @@ async function buildDemo({slug, title, event, button}: typeof demos[number]) {
     };
     `}
     document.querySelector("#open").addEventListener("click", () => {
-      document.dispatchEvent(new Event("${event}"));
+      ${scavenging ? 'document.getElementById("tw-scavenge-optimizer")' : "document"}.dispatchEvent(new Event("${event}"));
     });
   </script>
   <script>

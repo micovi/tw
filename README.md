@@ -6,7 +6,7 @@ An independent collection of tools for planning villages in Tribal Wars. Each sc
 
 | Script | What you can do | Release |
 | --- | --- | --- |
-| [Scavenge Optimizer](scripts/scavenge-optimizer/) | Split troops across free options and estimate the haul per hour. | [1.0.0](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.0.0) |
+| [Scavenge Optimizer](scripts/scavenge-optimizer/) | Split troops across free options and estimate the haul per hour. | [1.1.0](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.1.0) |
 | [Village Simulator](scripts/village-simulator/) | Compare building levels, army sizes, costs and recruitment times. Save and duplicate plans. | [1.1.0](https://github.com/micovi/tw/releases/tag/village-simulator-v1.1.0) |
 
 ## Try Scavenge Optimizer
