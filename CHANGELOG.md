@@ -1,5 +1,11 @@
 # Releases
 
+## New Barbs Auto 1.1.0
+
+- Wait at least 400 ms between sends and keep one request in flight.
+- Resume a stopped batch or retry a target explicitly refused by the game’s attacks-per-second limit.
+- Recheck remaining targets and skip confirmed or uncertain orders. Preserve earlier attack history.
+
 ## New Barbs Auto 1.0.0
 
 - Compare the world map with Loot Assistant reports, outgoing attacks and local target history.

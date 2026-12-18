@@ -169,7 +169,13 @@ export async function collect(options: Options, signal: AbortSignal): Promise<Fa
 }
 
 const uncertain = "Unconfirmed send. Check outgoing commands before restarting.";
-export async function dispatch(order: Order, signal: AbortSignal, verify: () => void) {
+export class OrderRefused extends Error {
+  constructor(public readonly reason: string) {
+    super("Game refused the order. " + reason.slice(0, 180));
+  }
+}
+export async function dispatch(order: Order, signal: AbortSignal, verify: () => void,
+  options?: { minGapMs: number; beforePost: () => void }) {
   check();
   const game = controller;
   const { farm, send_units_link } = game.Accountmanager;
@@ -177,7 +183,8 @@ export async function dispatch(order: Order, signal: AbortSignal, verify: () => 
   if (url.origin !== location.origin || url.pathname !== "/game.php" || !contextMatches(url) ||
       url.searchParams.get("screen") !== "am_farm" || !url.searchParams.has("village")) throw Error("Invalid Loot Assistant action.");
   url.searchParams.set("village", String(order.source.id));
-  const remaining = () => farm.last_click == null ? 0 : 200 - (game.Timing.getElapsedTimeSinceLoad() - farm.last_click);
+  const minGap = Math.max(200, options?.minGapMs ?? 200);
+  const remaining = () => farm.last_click == null ? 0 : minGap - (game.Timing.getElapsedTimeSinceLoad() - farm.last_click);
   if (remaining() > 0) await sleep(Math.ceil(remaining()), signal);
   signal.throwIfAborted();
   verify();
@@ -187,12 +194,14 @@ export async function dispatch(order: Order, signal: AbortSignal, verify: () => 
   const active = farm.templates?.["t_" + order.template.id];
   if (active && [...new Set([...Object.keys(active), ...Object.keys(order.template.units)])]
     .some(unit => Number(active[unit] || 0) !== (order.template.units[unit] || 0))) throw Error("Template changed. Recalculate.");
+  signal.throwIfAborted();
+  options?.beforePost();
   // Once submitted, wait even on Stop so a new session cannot race an in-flight command.
   await new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => reject(Error(uncertain)), 15000);
     const fail = (reason: unknown) => {
       clearTimeout(timer);
-      reject(Error(typeof reason === "string" && reason.trim() ? "Game refused the order. " + reason.slice(0, 180) : uncertain));
+      reject(typeof reason === "string" && reason.trim() ? new OrderRefused(reason.trim()) : Error(uncertain));
     };
     farm.last_click = game.Timing.getElapsedTimeSinceLoad();
     try {

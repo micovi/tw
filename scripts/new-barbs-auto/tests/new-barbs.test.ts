@@ -21,7 +21,7 @@ test("queue paces sends and aborts on uncertain response",async()=>{
   const io={now:()=>t,sleep:async(ms:number)=>{t+=ms;},before:(o:typeof orders[number])=>{pending.push(o.target.id);},
     send:async()=>{times.push(t);t+=10;},confirmed:(o:typeof orders[number])=>{confirmed.push(o.target.id);}};
   expect(await playOrders(orders,new AbortController().signal,io)).toBe(2);
-  expect(times).toEqual([0,200]);expect(confirmed).toEqual([104,105]);
+  expect(times).toEqual([0,400]);expect(confirmed).toEqual([104,105]);
   pending.length=0;confirmed.length=0;
   await expect(playOrders(orders,new AbortController().signal,{...io,send:async()=>{throw Error("uncertain");}})).rejects.toThrow("uncertain");
   expect(pending).toEqual([104]);expect(confirmed).toEqual([]);
@@ -30,7 +30,11 @@ test("queue paces sends and aborts on uncertain response",async()=>{
   expect(pending).toEqual([104]);
 });
 
-async function fixture(sitter:boolean,unknown=false){
+type Scenario = "success" | "unknown" | "rate" | "stop" | "changed" | "filter";
+async function fixture(sitter:boolean,scenario:Scenario="success"){
+  const unknown = scenario === "unknown";
+  const limited = ["rate","changed","filter"].includes(scenario);
+  let mapReads=0;
   const url="https://world.example/game.php?village=7&screen=am_farm"+(sitter?"&t=9":"");
   const game={player:{id:9,...(sitter?{sitter:13,name:"Harvest"}:{})},village:{id:7},market:"en",units:["light"],features:{Premium:{active:true},FarmAssistent:{active:true}}};
   const clock='<span id="serverTime">11:00:00</span><span id="serverDate">31/12/2026</span>';
@@ -45,14 +49,19 @@ async function fixture(sitter:boolean,unknown=false){
   Object.assign(w,{
     game_data:game,Accountmanager:{farm:{templates:{t_21:{light:2}}},send_units_link:url+"&ajaxaction=farm"},
     Timing:{getElapsedTimeSinceLoad:()=>performance.now()},
-    TribalWars:{post(path:string,_p:unknown,body:Record<string,number>,ok:(reply:unknown)=>void){
+    TribalWars:{post(path:string,_p:unknown,body:Record<string,number>,ok:(reply:unknown)=>void,fail:(reason:string)=>void){
       expect(new URL(path,url).searchParams.get("t")).toBe(sitter?"9":null);
       sent.push([body.source,body.target,body.template_id]);times.push(performance.now());
-      setTimeout(()=>ok(unknown?{}:{success:true}),20);
+      if (limited && sent.length === 2) {
+        setTimeout(()=>fail("No more than 5 attacks may be sent per second"),20);
+      } else setTimeout(()=>ok(unknown && sent.length===1 ? {} : {success:true}),20);
     }},
     fetch:async(path:string|URL)=>{
       const u=new URL(path,url),q=u.searchParams;
-      if(u.pathname==="/map/village.txt")return new Response(world);
+      if(u.pathname==="/map/village.txt"){
+        mapReads++;
+        return new Response(scenario==="changed" && mapReads>=3 ? world.replace("504,500,0","504,500,13") : world);
+      }
       if(q.has("func"))return new Response("<config><light><speed>10</speed></light></config>");
       expect(q.get("t")).toBe(sitter?"9":null);
       const body=q.get("mode")==="combined"?combined:q.get("mode")==="commands"?commands:reports;
@@ -72,16 +81,64 @@ async function fixture(sitter:boolean,unknown=false){
     expect(sent).toHaveLength(0);
     expect(panel.querySelectorAll("tbody tr")).toHaveLength(2);
     if(sitter)expect(panel.textContent).toContain("Harvest");
-    button("Start").click(); await wait(()=>button("Scan")&&button("Start").disabled);
+    expect(panel.textContent).toContain("400 ms min.");
+    button("Start").click();
+    if(scenario==="stop"){
+      await wait(()=>sent.length===1);
+      button("Stop").click();
+    }
+    await wait(()=>!!button("Scan") && (button("Start")?.disabled === true || !!button("Continue") || !!button("Retry & continue")));
     const history=JSON.parse(w.localStorage.getItem("micovi.new-barbs.v1:world.example:9")!);
-    if(unknown){
+    if(limited){
+      expect(sent).toEqual([[7,104,21],[7,105,21]]);
+      expect(times[1]-times[0]).toBeGreaterThanOrEqual(399);
+      expect(history["104"].state).toBe("confirmed");
+      expect(history["105"]).toBeUndefined();
+      expect(button("Retry & continue").disabled).toBe(false);
+      expect(status()).toContain("1 confirmed · 1 left");
+      expect(panel.querySelectorAll("tbody tr")).toHaveLength(1);
+      if (scenario==="filter"){
+        panel.querySelector<HTMLSelectElement>("select")!.value="b";
+        panel.querySelector("select")!.dispatchEvent(new w.Event("change",{bubbles:true}) as unknown as Event);
+        await wait(()=>button("Start")?.disabled);
+        expect(button("Retry & continue")).toBeUndefined();
+        expect(sent).toHaveLength(2);
+        return;
+      }
+      button("Retry & continue").click();
+      await wait(()=>!!button("Scan") && !!button("Start"));
+      expect(mapReads).toBe(3);
+      if(scenario==="changed"){
+        expect(sent).toHaveLength(2);
+        expect(status()).toContain("1 attack confirmed");
+      }else{
+        expect(sent).toEqual([[7,104,21],[7,105,21],[7,105,21]]);
+        expect(status()).toContain("2 attacks confirmed");
+        expect(JSON.parse(w.localStorage.getItem("micovi.new-barbs.v1:world.example:9")!)["105"].state).toBe("confirmed");
+      }
+    }else if(scenario==="stop"){
+      expect(sent).toEqual([[7,104,21]]);
+      expect(history["105"]).toBeUndefined();
+      button("Continue").click();
+      await wait(()=>status().includes("2 attacks confirmed"));
+      expect(sent).toEqual([[7,104,21],[7,105,21]]);
+    }else if(unknown){
       expect(sent).toEqual([[7,104,21]]);expect(history["104"].state).toBe("pending");expect(panel.querySelector('[role="alert"]')?.textContent).toContain("Unconfirmed");
+      expect(button("Retry & continue")).toBeUndefined();
+      button("Continue").click();
+      await wait(()=>!!button("Scan") && !!button("Start"));
+      expect(sent).toEqual([[7,104,21],[7,105,21]]);
+      expect(JSON.parse(w.localStorage.getItem("micovi.new-barbs.v1:world.example:9")!)["104"].state).toBe("pending");
     }else{
-      expect(sent).toEqual([[7,104,21],[7,105,21]]);expect(times[1]-times[0]).toBeGreaterThanOrEqual(199);
+      expect(sent).toEqual([[7,104,21],[7,105,21]]);expect(times[1]-times[0]).toBeGreaterThanOrEqual(399);
       expect(history["104"].state).toBe("confirmed");expect(status()).toContain("2 attacks confirmed");
     }
   }finally{await w.happyDOM.close();}
 }
 test("built UI — scan/preview/send",()=>fixture(false),12000);
 test("built UI — verified sitter",()=>fixture(true),12000);
-test("built UI — no retry on unknown outcome",()=>fixture(false,true),12000);
+test("built UI — no retry on unknown outcome",()=>fixture(false,'unknown'),12000);
+test("sitter retries only the refused order after a rate limit",()=>fixture(true,"rate"),12000);
+test("continuing skips a target that changed ownership",()=>fixture(false,"changed"),12000);
+test("stop waits for the current response and continue keeps the confirmed count",()=>fixture(false,"stop"),12000);
+test("editing filters invalidates a paused batch",()=>fixture(false,"filter"),12000);

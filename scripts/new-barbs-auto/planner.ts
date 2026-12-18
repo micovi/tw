@@ -1,5 +1,7 @@
 import type { FarmData, Order } from "../demeter/planner";
 
+export const SEND_GAP_MS = 400;
+
 export interface Settings {
   minDistance: number;
   maxDistance: number;
@@ -76,7 +78,7 @@ export async function playOrders(
   let last = -Infinity, count = 0;
   for (const order of orders) {
     signal.throwIfAborted();
-    while (io.now()-last < 200) await io.sleep(Math.max(1, Math.ceil(200-(io.now()-last))),signal);
+    while (io.now()-last < SEND_GAP_MS) await io.sleep(Math.max(1, Math.ceil(SEND_GAP_MS-(io.now()-last))),signal);
     signal.throwIfAborted();
     io.before(order);
     last = io.now();
