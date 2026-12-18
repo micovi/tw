@@ -1,0 +1,23 @@
+@import "tailwindcss" source(none);
+@import "../../shared/theme.css";
+@source "../../shared/**/*.tsx";
+@source "./index.tsx";
+:host { display:block; container-type:inline-size; clear:both; font:13px/1.4 Arial,sans-serif; font-variant-numeric:tabular-nums; color-scheme:light; }
+section { margin:10px 0; border:1px solid #977039; background:#fff6dd; color:#422c16; }
+header,.actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; padding:8px 12px; }
+header { background:#294934; color:#fff9e6; border-bottom:3px double #c9a767; }
+h2 { font:bold 20px Georgia,serif; margin-right:auto; }
+header span { color:#f4dfae; }
+fieldset { display:grid; grid-template-columns:repeat(6,minmax(75px,1fr)); gap:10px; padding:12px; min-width:0; }
+label { min-width:0; font-size:12px; font-weight:bold; }
+input,select { display:block; border:1px solid #b9965a; background:#fffcf2; width:100%; min-width:0; margin-top:4px; height:28px; border-radius:3px; padding:3px 6px; }
+.actions { background:#f6e8c6; border-block:1px solid #d5b87d; justify-content:space-between; }
+.actions p { flex:1 1 270px; font-size:12px; color:#872d16; }
+.account { padding:6px 12px; background:#ead29e; }
+[role=status],[role=alert] { padding:7px 12px; overflow-wrap:anywhere; font-weight:bold; }
+[role=status] { color:#315728; } [role=alert] { color:#872d16; }
+.list { max-height:330px; overflow:auto; }
+table { width:100%; text-align:left; white-space:nowrap; }
+td,th { padding:5px 12px; } th { background:#e6cc92; position:sticky; top:0; }
+tr:nth-child(even) { background:#f7ebcd; }
+@container (max-width:640px) { fieldset { grid-template-columns:repeat(3,minmax(85px,1fr)); } }

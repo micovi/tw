@@ -1,5 +1,11 @@
 # Releases
 
+## New Barbs Auto 1.0.0
+
+- Compare the world map with Loot Assistant reports, outgoing attacks and local target history.
+- Preview filtered targets and recheck them before starting one batch from the current village.
+- Reuse Demeter’s verified sitter context, command confirmation checks and session lock. Automatic sending has no official approval.
+
 ## Demeter · Farm Planner 1.1.0
 
 - Refresh planning data in a single Loot Assistant tab every 5–10 minutes during continuous sessions.

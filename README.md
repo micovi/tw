@@ -8,6 +8,7 @@ An independent collection of tools for planning villages in Tribal Wars. Each sc
 | --- | --- | --- |
 | [Demeter · Farm Planner](scripts/demeter/) | Preview Loot Assistant orders or run continuous sessions in an authorized environment. | [1.1.0](https://github.com/micovi/tw/releases/tag/demeter-v1.1.0) |
 | [Kairos · Scavenge Optimizer](scripts/scavenge-optimizer/) | Maximize hourly haul or bring squads back together. | [1.4.0](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.4.0) |
+| [New Barbs Auto](scripts/new-barbs-auto/) | Find barbarian villages missing from reports and outgoing attacks. Preview a batch from the current village. | [1.0.0](https://github.com/micovi/tw/releases/tag/new-barbs-auto-v1.0.0) |
 | [Village Simulator](scripts/village-simulator/) | Compare building levels, army sizes, costs and recruitment times. Save and duplicate plans. | [1.1.0](https://github.com/micovi/tw/releases/tag/village-simulator-v1.1.0) |
 
 ## Demeter · Farm Planner
@@ -28,6 +29,16 @@ Plan free scavenging trips for one village. Adjust reserves and compare estimate
 
 ```js
 $.getScript("https://micovi.github.io/tw/scavenge-optimizer.js");
+```
+
+## New Barbs Auto
+
+[Copy the command](https://micovi.github.io/tw/#new-barbs-auto) · [Guide](scripts/new-barbs-auto/)
+
+Scan from the current village on a personal or verified sitter account. Filter by points and distance and review the queue before starting a single batch. Map data may lag behind ownership changes. **Unapproved.** Automatic sending requires explicit permission under the [Tribal Wars EN rules](https://www.tribalwars.net/en-dk/page/rules).
+
+```js
+$.getScript("https://micovi.github.io/tw/new-barbs-auto.js");
 ```
 
 ## Try Village Simulator
