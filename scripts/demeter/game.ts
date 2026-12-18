@@ -1,0 +1,181 @@
+import type { Counts, FarmData, Options, Order, Target, Village } from "./planner";
+import { addCommands, clock, farms, lastPage, sources, templates } from "./readers";
+
+interface GameData {
+  player: { id: string | number; sitter?: number };
+  village: { id: string | number };
+  units: string[];
+  market: string;
+  features: { Premium: {active: boolean}; FarmAssistent: {active: boolean} };
+}
+export type Game = Window & {
+  game_data: GameData;
+  lang?: Record<string, string>;
+  Timing: { getElapsedTimeSinceLoad(): number };
+  Accountmanager: {
+    send_units_link: string;
+    farm: { last_click?: number; templates?: Record<string, Counts> };
+  };
+  TribalWars: {
+    post(url: string, params: null, body: Record<string, number>, ok: (data: {success?: unknown}) => void, fail: (reason: unknown) => void): void;
+  };
+};
+export const controller = window as unknown as Game;
+export const blocked = "#login_form, #bot_check, #popup_box_human_check, .captcha, [data-bot-protect='forced']";
+export const scope = location.hostname + ":" + controller.game_data?.player?.id;
+const village = String(controller.game_data?.village?.id);
+function identity(data?: GameData) {
+  if (!data?.player?.id || location.hostname + ":" + data.player.id !== scope ||
+      String(data.village?.id) !== village || Number(data.player.sitter)) throw Error("Account or village changed. Reopen Demeter.");
+}
+export function check(game: Game) {
+  if (game.closed) throw Error("Assistant tab closed.");
+  const url = new URL(game.location.href);
+  if (url.origin !== location.origin || url.pathname !== "/game.php" || url.searchParams.get("screen") !== "am_farm" ||
+    url.searchParams.has("t") || !game.document.querySelector("#am_widget_Farm")) throw Error("Keep Loot Assistant open in both tabs.");
+  identity(game.game_data);
+  if (game.document.querySelector(blocked)) throw Error("Game check or login required. Review the page before restarting.");
+  if (!game.game_data.features.Premium?.active || !game.game_data.features.FarmAssistent?.active) throw Error("Premium and Loot Assistant are required.");
+  if (localStorage.getItem("twr.engineFarm") === "1") throw Error("Stop the active TWR farming job first.");
+  if (game.document.querySelector(".farmGodContent")) throw Error("Close the existing FarmGod plan first.");
+}
+
+export function endpoint(screen: string, params: Record<string, string> = {}) {
+  const url = new URL("/game.php", location.origin);
+  url.search = new URLSearchParams({ village, screen, ...params }).toString();
+  return url.href;
+}
+
+export function sleep(ms: number, signal: AbortSignal) {
+  signal.throwIfAborted();
+  return new Promise<void>((resolve, reject) => {
+    const stop = () => { clearTimeout(timer); reject(signal.reason); };
+    const timer = setTimeout(() => { signal.removeEventListener("abort", stop); resolve(); }, ms);
+    signal.addEventListener("abort", stop, {once:true});
+  });
+}
+
+async function get(path: string, signal: AbortSignal) {
+  check(controller);
+  const response = await fetch(path, { mode: "same-origin", credentials: "same-origin", cache: "no-store", redirect: "error",
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]) });
+  if (!response.ok) throw Error("Game request failed (HTTP " + response.status + ").");
+  const text = await response.text();
+  signal.throwIfAborted();
+  return text;
+}
+
+export async function groups(signal: AbortSignal) {
+  const menu = JSON.parse(await get(endpoint("groups", { ajax: "load_group_menu" }), signal));
+  const names = new Map<number, string>([[0, "All villages"]]);
+  for (const entry of menu.result) {
+    const id = Number(entry.group_id);
+    if (entry.type !== "separator" && Number.isSafeInteger(id) && id > 0) names.set(id, String(entry.name));
+  }
+  return names;
+}
+
+function readPage(html: string) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  if (doc.querySelector(blocked)) throw Error("Game check or login required.");
+  const raw = [...doc.scripts].map(s => s.textContent).join("\n").match(/TribalWars\.updateGameData\((\{[^\n]+?\})\s*\);/);
+  if (!raw) throw Error("Cannot verify the account on the overview page.");
+  identity(JSON.parse(raw[1]));
+  return doc;
+}
+
+export async function collect(game: Game, options: Options, signal: AbortSignal): Promise<FarmData> {
+  const original = game.document;
+  const guard = () => {
+    signal.throwIfAborted();
+    check(controller);
+    check(game);
+    if (game.document !== original) throw Error("The assistant reloaded while reading the plan.");
+  };
+  guard();
+  if (options.group && !(await groups(signal)).has(options.group)) throw Error("Village group unavailable. Reopen Demeter.");
+  const xml = new DOMParser().parseFromString(await get("/interface.php?func=get_unit_info", signal), "application/xml");
+  const speeds: Counts = {};
+  for (const node of xml.querySelectorAll("config > *")) {
+    const minutes = Number(node.querySelector("speed")?.textContent);
+    if (minutes > 0 && Number.isFinite(minutes)) speeds[node.localName] = minutes;
+  }
+  if (!Object.keys(speeds).length) throw Error("Unit speeds unavailable.");
+  const villages = new Map<number, Village>();
+  const targets = new Map<string, Target>();
+  const arrivals = new Map<string, number[]>();
+  let slots: FarmData["templates"] = {};
+  // Keep reads sequential. Pagination can grow as later navigation links appear.
+  async function pages(screen: string, params: Record<string,string>, read: (doc: Document, page: number) => void) {
+    const farm = screen === "am_farm";
+    let last = 0;
+    for (let page = 0; page <= last; page++) {
+      await sleep(200, signal);
+      guard();
+      const url = endpoint(screen, { ...params, [farm ? "Farm_page" : "page"]: String(page) });
+      const doc = readPage(await get(url, signal));
+      last = Math.max(last, lastPage(doc, farm));
+      read(doc, page);
+    }
+  }
+  await pages("overview_villages", { mode: "combined", group: String(options.group) }, doc => {
+    const selected = doc.querySelector<HTMLElement>(".group-menu-item.selected[data-group-id]")?.dataset.groupId;
+    if (selected != null && Number(selected) !== options.group) throw Error("The group on the overview changed.");
+    for (const v of sources(doc, game.game_data.units)) villages.set(v.id, v);
+  });
+  if (!villages.size) throw Error("No source villages found. Check your group and combined overview.");
+  await pages("am_farm", {}, (doc, page) => {
+    if (doc.querySelector<HTMLInputElement>("#all_village_checkbox")?.checked) throw Error("Disable the filter for attacks from this village only.");
+    if (!page) slots = templates(doc, speeds, game.Accountmanager.farm.templates);
+    for (const t of farms(doc)) targets.set(t.coord, t);
+  });
+  if (options.newBarbs && game.game_data.market === "nl") {
+    guard();
+    const map = await get("/map/village.txt", signal);
+    for (const line of map.split(/\r?\n/)) {
+      const [id, , x, y, owner] = line.split(",");
+      const coord = Number(x) + "|" + Number(y);
+      if (owner === "0" && Number(id) > 0 && !targets.has(coord)) {
+        targets.set(coord, { id: Number(id), coord, full: false, report: "new" });
+      }
+    }
+  }
+  await pages("overview_villages", { mode: "commands", type: "attack", group: "0" }, doc => {
+    addCommands(doc, arrivals, game.lang ?? {});
+  });
+  guard();
+  return { sources: [...villages.values()], targets: [...targets.values()], arrivals, templates: slots, now: clock(original) };
+}
+
+const uncertain = "Unconfirmed send. Check outgoing commands before restarting.";
+export async function dispatch(game: Game, order: Order, signal: AbortSignal, verify: () => void) {
+  const { farm, send_units_link } = game.Accountmanager;
+  const url = new URL(send_units_link, location.href);
+  if (url.origin !== location.origin || url.pathname !== "/game.php" || url.searchParams.has("t") ||
+      url.searchParams.get("screen") !== "am_farm" || !url.searchParams.has("village")) throw Error("Invalid Loot Assistant action.");
+  url.searchParams.set("village", String(order.source.id));
+  const remaining = () => farm.last_click == null ? 0 : 200 - (game.Timing.getElapsedTimeSinceLoad() - farm.last_click);
+  if (remaining() > 0) await sleep(Math.ceil(remaining()), signal);
+  signal.throwIfAborted();
+  verify();
+  if (remaining() > 0) throw Error("Loot Assistant is busy.");
+  const reserved = JSON.parse(localStorage.getItem("twr.timed.reservations.v1") ?? "[]");
+  if (!Array.isArray(reserved) || reserved.includes(order.source.id)) throw Error("Village reserved for a timed command.");
+  const active = farm.templates?.["t_" + order.template.id];
+  if (active && [...new Set([...Object.keys(active), ...Object.keys(order.template.units)])]
+    .some(unit => Number(active[unit] || 0) !== (order.template.units[unit] || 0))) throw Error("Template changed. Recalculate.");
+  // Once submitted, wait even on Stop so a new session cannot race an in-flight command.
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error(uncertain)), 15000);
+    const fail = (reason: unknown) => {
+      clearTimeout(timer);
+      reject(Error(typeof reason === "string" && reason.trim() ? "Game refused the order. " + reason.slice(0, 180) : uncertain));
+    };
+    farm.last_click = game.Timing.getElapsedTimeSinceLoad();
+    try {
+      game.TribalWars.post(url.pathname + url.search, null, {
+        source: order.source.id, target: order.target.id, template_id: order.template.id,
+      }, reply => { clearTimeout(timer); if (reply?.success) resolve(); else fail(null); }, fail);
+    } catch { fail(null); }
+  });
+}

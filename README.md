@@ -6,8 +6,19 @@ An independent collection of tools for planning villages in Tribal Wars. Each sc
 
 | Script | What you can do | Release |
 | --- | --- | --- |
+| [Demeter · Farm Planner](scripts/demeter/) | Preview Loot Assistant orders or run continuous sessions in an authorized environment. | [1.0.0](https://github.com/micovi/tw/releases/tag/demeter-v1.0.0) |
 | [Kairos · Scavenge Optimizer](scripts/scavenge-optimizer/) | Maximize hourly haul or bring squads back together. | [1.4.0](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.4.0) |
 | [Village Simulator](scripts/village-simulator/) | Compare building levels, army sizes, costs and recruitment times. Save and duplicate plans. | [1.1.0](https://github.com/micovi/tw/releases/tag/village-simulator-v1.1.0) |
+
+## Demeter · Farm Planner
+
+[Copy the command](https://micovi.github.io/tw/#demeter) · [Guide](scripts/demeter/)
+
+Plan orders by village group, template, distance and arrival gap. Continuous mode can send troops automatically. **Unapproved.** [Tribal Wars EN rules](https://www.tribalwars.net/en-dk/page/rules) require explicit permission. Use only in authorized environments.
+
+```js
+$.getScript("https://micovi.github.io/tw/demeter.js");
+```
 
 ## Try Kairos · Scavenge Optimizer
 

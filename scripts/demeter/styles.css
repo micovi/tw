@@ -1,0 +1,35 @@
+@import "tailwindcss" source(none);
+@import "../../shared/theme.css";
+@source "../../shared/**/*.tsx";
+@source "./index.tsx";
+:host { display:block; container-type:inline-size; color-scheme:light; clear:both; min-width:0; font:13px/1.4 Arial,sans-serif; font-variant-numeric:tabular-nums; }
+section { margin:10px 0; border:1px solid #977039; background:#fff6dd; }
+header,.continuous,.launch,.check { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+header { background:#294934; color:#fff9e6; border-bottom:3px double #c9a767; padding:7px 12px; }
+header svg { color:#edc66b; }
+h2 { font:bold 20px Georgia,serif; margin-right:auto; }
+small { font:600 13px Arial,sans-serif; color:#f4dfae; }
+button { height:30px; border-radius:3px; font:bold 13px Arial,sans-serif; padding:0 12px; }
+button[aria-label=Close] { font-size:21px; padding:0 6px; }
+fieldset { display:grid; grid-template-columns: minmax(110px,1.3fr) repeat(2, minmax(95px,.75fr)) minmax(138px,1fr) auto; gap:10px; align-items:end; min-width:0; padding:12px; }
+label { font-size:12px; font-weight:bold; min-width:0; }
+input[type=number],select { margin-top:4px; display:block; width:100%; min-width:0; background:#fffcf2; border:1px solid #b9965a; border-radius:3px; font:13px Arial,sans-serif; padding:3px 6px; height:28px; }
+.check { gap:5px; cursor:pointer; min-height:28px; }
+input[type=checkbox] { width:15px; height:15px; accent-color:#365f28; }
+:disabled { opacity:.62; }
+:focus-visible { outline:2px solid #876623; outline-offset:2px; }
+header :focus-visible { outline-color:#ffda8b; }
+.continuous { background:#f6e8c6; border-block:1px solid #d5b87d; padding:9px 12px; justify-content:space-between; }
+.continuous > div:first-child { flex:1 1 415px; }
+p { font-size:12px; color:#5f4729; margin-top:2px; }
+.warning,[role=alert] { color:#872d16; }
+[role=status],[role=alert] { font-weight:bold; padding:7px 12px; overflow-wrap:anywhere; }
+[role=status] { color:#315728; }
+.list { max-height:330px; overflow:auto; }
+table { width:100%; font-size:13px; text-align:left; white-space:nowrap; }
+td,th { padding:5px 12px; }
+th { background:#e6cc92; position:sticky; top:0; }
+tr:nth-child(even) { background:#f7ebcd; }
+td button { height:25px; padding:0 9px; font-size:12px; }
+@container (max-width:740px) { fieldset { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container (max-width:500px) { small,td span { display:none; } td,th { padding:4px; } header { gap:4px; padding:6px; } }

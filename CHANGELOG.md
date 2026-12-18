@@ -1,5 +1,11 @@
 # Releases
 
+## Demeter · Farm Planner 1.0.0
+
+- Preview Loot Assistant plans with template A, B or automatic selection after a full haul.
+- Save group, distance, arrival gap and report settings per world and player.
+- Run explicitly started sessions with a separate refresh tab, confirmation checks and a Stop control in either tab. This script has no approval for in-game use.
+
 ## Kairos · Scavenge Optimizer 1.4.0
 
 - Choose **Max resources/hour** or **Equal return time** above the options.
