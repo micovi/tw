@@ -1,5 +1,5 @@
 {
   "name": "Demeter · Farm Planner",
-  "version": "1.0.0",
-  "description": "When the granaries ran dry, Demeter gave each village a handful of grain and one instruction. Leave time between harvests. By autumn the last cart had barely cleared the gate when the first field turned gold again. Plan Loot Assistant runs with templates A and B. Continuous mode sends automatically and is not approved for Tribal Wars EN."
+  "version": "1.1.0",
+  "description": "When the granaries ran dry, Demeter gave each village a handful of grain and one instruction. Leave time between harvests. By autumn the last cart had barely cleared the gate when the first field turned gold again. Plan Loot Assistant runs in one tab with templates A and B. Supports verified sitter sessions. Continuous mode sends automatically and is not approved for Tribal Wars EN."
 }

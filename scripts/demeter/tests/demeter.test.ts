@@ -42,33 +42,35 @@ function reports(n: number) {
     (x===1?'<img src="/max_loot/1.webp">':'')+'</td></tr>').join("")+
     '</table><div id="plunder_list_nav"><a class="paged-nav-item" href="?Farm_page=1">[2]</a></div></div>';
 }
-async function fixture(scenario: "manual" | "cycle" | "check" | "unknown" | "locked" | "stop" | "engine" | "reserved" | "stale") {
-  const w = new Window({url,settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
+async function fixture(scenario: "manual" | "cycle" | "check" | "unknown" | "locked" | "stop" | "engine" | "reserved" | "stale" | "sitter" | "wrongAccount" | "wrongLink" | "retry") {
+  const delegated = ["sitter","wrongAccount","wrongLink"].includes(scenario);
+  const page = delegated ? url + "&t=9" : url;
+  const account = delegated ? {...game,player:{id:9,sitter:13,name:"Harvest"}} : game;
+  const responseHeader = scenario === "wrongAccount" ? header : header.replace(JSON.stringify(game),JSON.stringify(account));
+  const w = new Window({url:page,settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
   const sent: number[][] = [];
-  let reloads = 0, pending = false, overlap = false;
-  const docs = () => Object.defineProperty(new w.DOMParser().parseFromString("<html><body>"+clock+reports(0)+"</body></html>","text/html"), "readyState", {value:"complete"});
-  const worker = { closed:false, document:docs(), location:{href:url, reload(){ reloads++; worker.document = docs(); }} };
+  let loads = 0, pending = false, overlap = false, popups = 0;
   const shared = {
-    game_data:game, Accountmanager:{farm:{}, send_units_link:url+"&ajaxaction=farm"},
+    game_data:account, Accountmanager:{farm:{}, send_units_link:(scenario === "wrongLink" ? url : page)+"&ajaxaction=farm"},
     Timing:{getElapsedTimeSinceLoad:()=>performance.now()},
     TribalWars:{post(path:string, _params:unknown, body:Record<string,number>, ok:Function) {
-      if (!path.includes("village=51")) throw Error("Invalid origin");
+      if ((new URL(path,page).searchParams.get("t") === "9") !== delegated || !path.includes("village=51")) throw Error("Invalid origin");
       if (pending) overlap=true;
       pending = true;
       sent.push([body.source,body.target,body.template_id]);
-      if (scenario === "check") worker.document.body.insertAdjacentHTML("beforeend",'<div id="bot_check"></div>');
+      if (scenario === "check") w.document.body.insertAdjacentHTML("beforeend",'<div id="bot_check"></div>');
       setTimeout(()=>{pending=false;ok(scenario === "unknown"?{}:{success:true});},20);
     }},
   };
-  Object.assign(worker,shared);
   w.document.body.innerHTML=clock+reports(0);
-  Object.assign(w,shared,{ open:()=>worker, fetch:async(path:string)=>{
+  Object.assign(w,shared,{ open:()=>{ popups++; throw Error("Unexpected popup"); }, fetch:async(path:string)=>{
     const query=new URL(path,url).searchParams;
-    if (query.has("func")) return new Response("<config><light><speed>10</speed></light></config>");
+    if (query.has("func")) { loads++; return new Response("<config><light><speed>10</speed></light></config>"); }
+    if (query.get("t") !== (delegated ? "9" : null)) throw Error("Wrong account on read");
     if (query.get("screen")==="groups") return Response.json({result:[{group_id:3,name:"East"}]});
     const body=query.get("mode")==="combined"?combined:query.get("mode")==="commands"?commands:
-      reloads && scenario !== "stale"?'<div id="am_widget_Farm">'+form+'<table id="plunder_list"></table></div>':reports(Number(query.get("Farm_page")));
-    return new Response("<html><body>"+header+body+"</body></html>");
+      loads > 1 && scenario !== "stale"?'<div id="am_widget_Farm">'+form+'<table id="plunder_list"></table></div>':reports(Number(query.get("Farm_page")));
+    return new Response("<html><body>"+responseHeader+body+"</body></html>");
   }});
   Object.defineProperty(w.navigator,"locks",{value:{request:(_key:string,_options:unknown,fn:Function)=>fn(scenario==="locked"?null:{})}});
   // Advance only the idle wait. Keep real network guard and send timings.
@@ -76,13 +78,15 @@ async function fixture(scenario: "manual" | "cycle" | "check" | "unknown" | "loc
   let jumped = 0;
   const timeout=w.setTimeout.bind(w);
   Object.assign(w,{setTimeout:(fn:Function,ms:number,...args:any[])=>{
-    if (ms===2000 && !reloads) { jumped+=610000; ms=1; }
+    if (ms===2000 && !jumped) { jumped+=610000; ms=1; }
     return timeout(fn as any,ms,...args);
   }});
   const mockDate = class extends Date { static now(){return realNow()+jumped;} };
   Object.assign(w,{Date:mockDate});
   try {
     if (scenario==="reserved") w.localStorage.setItem("twr.timed.reservations.v1","[51]");
+    if (scenario==="retry") w.document.body.insertAdjacentHTML("beforeend",'<div class="farmGodContent"></div>');
+    w.localStorage.setItem("micovi.demeter.v1:world.example:9", '{"distance":24}');
     w.eval(code);
     const panel=w.document.getElementById("micovi-demeter")!.shadowRoot as unknown as ShadowRoot;
     const text=()=>panel.querySelector("section")?.textContent ?? "";
@@ -91,9 +95,18 @@ async function fixture(scenario: "manual" | "cycle" | "check" | "unknown" | "loc
       for(let i=0;i<350;i++) { if(fn()) return; await Bun.sleep(10); }
       throw Error("Timed out. "+text().slice(-300));
     };
+    if (scenario==="retry") {
+      await wait(()=>button("Retry"));
+      expect(text()).toContain("FarmGod");
+      w.document.querySelector(".farmGodContent")!.remove();
+      button("Retry").click();
+    }
     await wait(()=>button("Preview plan")&&!button("Preview plan").disabled);
     expect(button("Start").disabled).toBe(true);
     expect(sent).toHaveLength(0);
+    expect(panel.querySelector<HTMLInputElement>('[aria-label="Distance"]')!.value).toBe(delegated?"25":"24");
+    if (delegated) expect(text()).toContain("Harvest");
+    if(scenario==="retry") return;
     if(scenario==="manual"){
       button("Preview plan").click();
       await wait(()=>button("Send B"));
@@ -108,9 +121,10 @@ async function fixture(scenario: "manual" | "cycle" | "check" | "unknown" | "loc
     await wait(()=>!button("Start").disabled);
     if (scenario==="engine") w.localStorage.setItem("twr.engineFarm","1");
     button("Start").click();
-    if(scenario==="cycle" || scenario==="stale"){
+    if(scenario==="cycle" || scenario==="stale" || scenario==="sitter"){
       await wait(()=>text().includes("No eligible targets"));
-      expect(reloads).toBe(1);
+      expect(loads).toBe(2);
+      expect(text()).toContain("Round 2");
       expect(sent).toEqual([[51,101,22],[51,102,21]]);
       expect(overlap).toBe(false);
       button("Stop").click();
@@ -118,17 +132,37 @@ async function fixture(scenario: "manual" | "cycle" | "check" | "unknown" | "loc
       expect(button("Start").disabled).toBe(true);
     } else if(scenario==="stop"){
       await wait(()=>sent.length===1);
-      worker.document.querySelector("button")!.click();
+      button("Stop").click();
       await wait(()=>button("Start"));
       expect(sent).toHaveLength(1);
-      expect(reloads).toBe(0);
+      expect(loads).toBeLessThanOrEqual(1);
     } else {
       await wait(()=>panel.querySelector('[role="alert"]'));
-      const expected = {check:"Game check", locked:"already running", engine:"TWR farming", reserved:"reserved", unknown:"Unconfirmed"};
+      const expected = {wrongAccount:"Account or village changed", wrongLink:"Invalid Loot Assistant action", check:"Game check", locked:"already running", engine:"TWR farming", reserved:"reserved", unknown:"Unconfirmed"};
       expect(text()).toContain(expected[scenario]);
       expect(sent).toHaveLength(scenario==="check" || scenario==="unknown" ? 1 : 0);
-      expect(reloads).toBe(0);
+      expect(loads).toBeLessThanOrEqual(1);
     }
-  } finally { await w.happyDOM.close(); }
+  } finally { await w.happyDOM.close(); expect(popups).toBe(0); }
 }
-for (const mode of ["manual","cycle","check","unknown","locked","stop","engine","reserved","stale"] as const) test("built Demeter · "+mode,()=>fixture(mode),8000);
+for (const mode of ["manual","cycle","check","unknown","locked","stop","engine","reserved","stale","sitter","wrongAccount","wrongLink","retry"] as const) test("built Demeter · "+mode,()=>fixture(mode),8000);
+
+test("launch explains a missing assistant, game check or invalid sitter without any requests", async () => {
+  for (const [suffix,body,expected] of [
+    ["","<div></div>","Open Loot Assistant"],
+    ["",reports(0)+"<div id=bot_check></div>","Game check"],
+    ["&t=9",reports(0),"Cannot verify"],
+    ["&t=9&t=9",reports(0),"Cannot verify"],
+  ]) {
+    const w = new Window({url:url+suffix});
+    let reads=0;
+    try {
+      w.document.body.innerHTML=body;
+      Object.assign(w,{game_data:game,fetch:()=>{reads++; throw Error("Unexpected request");}});
+      w.eval(code);
+      expect(w.document.getElementById("micovi-demeter-error")?.textContent).toContain(expected);
+      expect(w.document.getElementById("micovi-demeter")).toBeNull();
+      expect(reads).toBe(0);
+    } finally { await w.happyDOM.close(); }
+  }
+});

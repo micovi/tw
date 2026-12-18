@@ -58,7 +58,7 @@ export function templates(doc: Document, speeds: Counts, saved: Record<string, C
     }
     const units: Counts = {};
     let speed = 0;
-    for (const [unit, n] of Object.entries(saved["t_" + id] ?? counts)) {
+    for (const [unit, n] of Object.entries(input ? counts : saved["t_" + id] ?? counts)) {
       if (!Number(n)) continue;
       if (!(speeds[unit] > 0) || !Number.isSafeInteger(Number(n)) || Number(n) < 0) throw Error("Check template " + slot.toUpperCase() + ".");
       units[unit] = Number(n);

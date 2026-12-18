@@ -1,5 +1,11 @@
 # Releases
 
+## Demeter · Farm Planner 1.1.0
+
+- Refresh planning data in a single Loot Assistant tab every 5–10 minutes during continuous sessions.
+- Show the delegated player on verified sitter pages. Keep settings separate and stop on mismatched account details.
+- Explain startup failures and offer a retry when group loading fails. Other scripts retain their existing account checks.
+
 ## Demeter · Farm Planner 1.0.0
 
 - Preview Loot Assistant plans with template A, B or automatic selection after a full haul.

@@ -9,9 +9,10 @@ declare const game_data: {
 };
 
 /** One manual invocation opens one panel. No persistent launcher on the game page. */
-export function openPanel(id: string, reopenEvent: string, content: ReactNode, place?: (host: HTMLElement) => void) {
+export function openPanel(id: string, reopenEvent: string, content: ReactNode, place?: (host: HTMLElement) => void,
+  options?: { verifiedSitter: boolean }) {
   if (typeof game_data === "undefined" || !game_data.player?.id || !game_data.village?.id ||
-      Number(game_data.player.sitter) > 0 || !document.body || detectCaptcha().found) return;
+      (Number(game_data.player.sitter) > 0 && !options?.verifiedSitter) || !document.body || detectCaptcha().found) return;
   const existing = document.getElementById(id);
   if (existing) {
     place?.(existing);

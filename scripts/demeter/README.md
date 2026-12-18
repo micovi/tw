@@ -1,6 +1,6 @@
 # Demeter · Farm Planner
 
-[Catalogue](https://micovi.github.io/tw/#demeter) · [Release 1.0.0](https://github.com/micovi/tw/releases/tag/demeter-v1.0.0)
+[Catalogue](https://micovi.github.io/tw/#demeter) · [Release 1.1.0](https://github.com/micovi/tw/releases/tag/demeter-v1.1.0)
 
 *When the granaries ran dry, Demeter gave each village a handful of grain and one instruction. Leave time between harvests. By autumn the last cart had barely cleared the gate when the first field turned gold again.*
 
@@ -22,17 +22,23 @@ $.getScript("https://micovi.github.io/tw/demeter.js");
 4. **Preview plan** reads the selected villages, reports, outgoing attacks and unit speeds. Orders are sorted by distance for each source and use only available troops. The planner checks estimated arrivals against outgoing and planned commands. Actual timings depend on the game and the browser.
 5. The preview sends nothing. A row button submits one order. With the list itself focused, Enter submits the first row. Changing settings clears the plan. Recalculate after five minutes.
 
+## Account sitting
+
+The panel shows **Sitter** and the delegated player’s name or ID. Check it before starting. The game must already have granted access to that account and the relevant actions. Demeter checks the delegated account on the page, the returned overview data and the native send link. If the context is missing or changes, it stops without falling back to the personal account. Settings are kept separately for each world, sitter and player.
+
+If the panel cannot start, read the message above Loot Assistant. Resolve any game checks or conflicting FarmGod session first. **Retry** reloads the group list. If an older copy is loaded, stop that copy, reload the page and run the command again.
+
 ## Continuous sessions
 
-**Enable auto-send** and **Start** authorize repeated orders for the chosen group. Starting opens a second Loot Assistant tab and builds a fresh plan. Both tabs must stay open in the same browser. Allow the second tab to open. Use a browser with Web Locks support.
+**Enable auto-send** and **Start** authorize repeated orders for the chosen group. Keep this Loot Assistant tab open. Use a browser with Web Locks support.
 
-The controller stays on the first page. It waits for the game to confirm each order. After the round, including an empty round, it waits 5–10 minutes, reloads the second tab, reads fresh data and repeats. The displayed refresh time uses the browser clock. Browser suspension or background throttling can delay execution.
+Demeter waits for the game to confirm each order. After the round, including an empty round, it waits 5–10 minutes, fetches the latest troops, reports, templates and outgoing commands, then builds a new plan in the same tab. The game page itself stays in place. The displayed refresh time uses the browser clock. Browser suspension or background throttling can delay execution.
 
-- **Stop** in either tab prevents further orders. An order already submitted can still complete. Check outgoing commands if a result is unclear. There are no automatic retries of failed sends.
+- **Stop** prevents further orders. An order already submitted can still complete. Check outgoing commands if a result is unclear. There are no automatic retries of failed sends.
 - A login or game check, changed account, lost tab, rejected order or missing confirmation ends the run. Resolve the issue manually before starting again.
 - The script shares a browser lock with TWR FarmGod and respects TWR engine farming and timed village reservations. Avoid running other farming tools in parallel.
-- Refreshing or closing the first tab ends the session. To restart, load the command again. Only planning settings persist in local storage, scoped to the world and player. Start permission, orders and session credentials are never saved by Demeter.
+- Refreshing or closing the tab ends the session. To restart, load the command again. Only planning settings persist in local storage, scoped to the world and player. Start permission, orders and session credentials are never saved by Demeter.
 
 ## Verification
 
-Run `bun run check` from the repository root. Tests use synthetic pages and mock command callbacks. The browser test used two local tabs and an accelerated idle interval. Live account behavior has not been verified.
+Run `bun run check` from the repository root. Tests use synthetic pages and mock command callbacks. The browser test used a single local tab with a simulated sitter account and an accelerated idle interval. Live account behavior has not been verified.
