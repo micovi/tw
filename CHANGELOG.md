@@ -1,5 +1,9 @@
 # Releases
 
+## New Barbs Auto 1.1.1
+
+- Scan when Loot Assistant lists reports without a result dot. Those villages count as known and stay excluded.
+
 ## New Barbs Auto 1.1.0
 
 - Wait at least 400 ms between sends and keep one request in flight.

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { defaults, plan, settings, type FarmData } from "../planner";
-import { arrival } from "../readers";
+import { defaults, eligible, plan, settings, type FarmData } from "../planner";
+import { arrival, farms } from "../readers";
 
 test("planning reserves troops, respects attack times and excludes losses", () => {
   const data: FarmData = {
@@ -18,6 +18,19 @@ test("planning reserves troops, respects attack times and excludes losses", () =
   expect(data.sources[0].units.light).toBe(4);
   expect(settings('{"distance":-10,"interval":0,"losses":"false","template":"invalid"}')).toEqual(defaults);
   expect(settings("{")).toEqual(defaults);
+});
+
+test("reports without a dot stay listed but unplanned; unreadable rows are rejected",()=>{
+  const w = new Window();
+  const read = (dot: string, label = "(501|500)") => {
+    w.document.body.innerHTML = '<table id="plunder_list"><tr id="village_101"><td>'+dot+'</td><td><a href="?screen=report">'+label+'</a></td></tr></table>';
+    return farms(w.document as unknown as Document);
+  };
+  const [target] = read("");
+  expect(target).toEqual({id:101,coord:"501|500",report:"unknown",full:false});
+  expect(eligible(target.report,{...defaults,losses:true,newBarbs:true})).toBe(false);
+  expect(()=>read('<img src="/graphic/dots/1.webp">')).toThrow("Cannot verify a farm report");
+  expect(()=>read("","Village")).toThrow("Cannot verify a farm report");
 });
 
 test("command dates use server time across midnight and year boundaries",()=>{

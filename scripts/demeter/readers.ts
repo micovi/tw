@@ -34,7 +34,9 @@ export function farms(doc: Document): Target[] {
   const targets: Target[] = [];
   for (const row of doc.querySelectorAll('#plunder_list tr[id^="village_"]')) {
     const location = coord(row.querySelector('a[href*="screen=report"], a[href*="screen=info_village"]')?.textContent ?? "");
-    const report = row.querySelector('img[src*="/dots/"]')?.getAttribute("src")?.match(/\/dots\/([a-z_]+)/)?.[1];
+    // The game lists some reports without a result dot. The village is still known.
+    const dot = row.querySelector('img[src*="/dots/"]');
+    const report = dot ? dot.getAttribute("src")?.match(/\/dots\/([a-z_]+)/)?.[1] : "unknown";
     if (!location || !report) throw Error("Cannot verify a farm report. Check the Loot Assistant filters.");
     targets.push({ coord: location, id: positiveId(row.id.slice(8)), report, full: !!row.querySelector('img[src*="max_loot/1"]') });
   }

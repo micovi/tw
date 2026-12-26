@@ -1,6 +1,6 @@
 # New Barbs Auto
 
-[Catalogue](https://micovi.github.io/tw/#new-barbs-auto) · [Release 1.1.0](https://github.com/micovi/tw/releases/tag/new-barbs-auto-v1.1.0)
+[Catalogue](https://micovi.github.io/tw/#new-barbs-auto) · [Release 1.1.1](https://github.com/micovi/tw/releases/tag/new-barbs-auto-v1.1.1)
 
 This panel uses Demeter’s account checks, verified sitter support and browser lock. It uses only the current source village.
 

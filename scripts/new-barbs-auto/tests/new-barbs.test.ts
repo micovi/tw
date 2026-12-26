@@ -42,7 +42,7 @@ async function fixture(sitter:boolean,scenario:Scenario="success"){
   const combined='<table id="combined_table"><tr><td class="quickedit-vn" data-id="7"><span class="quickedit-label">Hill (500|500)</span></td><td class="unit-item">4</td></tr></table>';
   const commands='<table id="commands_table"><tr><td><span class="quickedit-label">Village (502|500)</span></td><td></td><td>today at 11:30:00</td></tr></table>';
   const form='<form action="?action=edit_all"><table><tr><td><a class="farm_icon farm_icon_a"></a></td></tr><tr><td><input type="hidden" name="template[0][id]" value="21"><input type="number" name="light[0]" value="2"></td></tr></table></form>';
-  const reports='<div id="am_widget_Farm">'+form+'<table id="plunder_list"><tr id="village_101"><td><img src="/graphic/dots/green.webp"><a href="?screen=report">(501|500)</a></td></tr></table></div>';
+  const reports='<div id="am_widget_Farm">'+form+'<table id="plunder_list"><tr id="village_101"><td><img src="/graphic/dots/green.webp"><a href="?screen=report">(501|500)</a></td></tr><tr id="village_106"><td></td><td><a href="?screen=report">(505|500)</a></td></tr></table></div>';
   const w=new Window({url,settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
   const sent:number[][]=[],times:number[]=[];
   w.document.body.innerHTML=clock+reports;
@@ -80,6 +80,7 @@ async function fixture(sitter:boolean,scenario:Scenario="success"){
     button("Scan").click();await wait(()=>button("Start")&&!button("Start").disabled);
     expect(sent).toHaveLength(0);
     expect(panel.querySelectorAll("tbody tr")).toHaveLength(2);
+    expect(status()).toStartWith("2 new targets"); // 106 is known from a report without a dot.
     if(sitter)expect(panel.textContent).toContain("Harvest");
     expect(panel.textContent).toContain("400 ms min.");
     button("Start").click();

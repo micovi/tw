@@ -92,9 +92,9 @@ function launch(){
     verifyPage();
     const anchor=document.querySelector("#am_widget_Farm")!;
     const existing = document.getElementById(host);
-    if (existing && existing.dataset.version !== "1.1.0") throw Error("Stop the old version, reload Loot Assistant and run the command again.");
+    if (existing && existing.dataset.version !== "1.1.1") throw Error("Stop the old version, reload Loot Assistant and run the command again.");
     openPanel(host,"new-barbs-open",<App/>,el=>{
-      el.dataset.version = "1.1.0";
+      el.dataset.version = "1.1.1";
       anchor.before(el);
     },{verifiedSitter:delegated});
   }catch(e){
