@@ -1,5 +1,10 @@
 # Releases
 
+## Aegis 1.0.0
+
+- Share encrypted incoming reports from Incomings or the village overview in private rooms.
+- Compare server arrival times and millisecond gaps by village. Automatic sharing is off by default and requires explicit game permission.
+
 ## New Barbs Auto 1.1.1
 
 - Scan when Loot Assistant lists reports without a result dot. Those villages count as known and stay excluded.

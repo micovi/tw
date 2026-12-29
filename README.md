@@ -6,6 +6,7 @@ An independent collection of tools for planning villages in Tribal Wars. Each sc
 
 | Script | What you can do | Release |
 | --- | --- | --- |
+| [Aegis · Tribe Defense](scripts/aegis/) | Share encrypted incoming reports and compare split timings in an authorized environment. | [1.0.0](https://github.com/micovi/tw/releases/tag/aegis-v1.0.0) |
 | [Demeter · Farm Planner](scripts/demeter/) | Preview Loot Assistant orders or run continuous sessions in an authorized environment. | [1.1.0](https://github.com/micovi/tw/releases/tag/demeter-v1.1.0) |
 | [Kairos · Scavenge Optimizer](scripts/scavenge-optimizer/) | Maximize hourly haul or bring squads back together. | [1.4.0](https://github.com/micovi/tw/releases/tag/scavenge-optimizer-v1.4.0) |
 | [New Barbs Auto](scripts/new-barbs-auto/) | Find barbarian villages missing from reports and outgoing attacks. Preview a batch from the current village. | [1.1.1](https://github.com/micovi/tw/releases/tag/new-barbs-auto-v1.1.1) |

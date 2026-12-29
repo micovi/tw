@@ -1,0 +1,37 @@
+@import "tailwindcss" source(none);
+@import "../../shared/theme.css";
+@source "../../shared/**/*.tsx";
+@source "./index.tsx";
+:host { display:block; min-width:0; clear:both; color-scheme:light; font:13px/1.45 Arial,sans-serif; font-variant-numeric:tabular-nums; }
+section { margin:10px 0 16px; border:1px solid #977039; background:#fff6dd; }
+header,.controls,.summary,.scouts { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:9px 14px; }
+header { background:#203f32; color:#fff9e6; border-bottom:3px double #cfab67; padding-block:6px; }
+header svg,header span,small { color:#f3d996; }
+h2 { font:bold 21px Georgia,serif; margin-right:auto; }
+small { font:600 13px Arial,sans-serif; margin-left:5px; }
+h3 { font:bold 18px Georgia,serif; margin:14px 14px 4px; }
+p { padding:3px 14px 9px; }
+button { height:30px; border-radius:3px; font:bold 13px Arial,sans-serif; padding:0 10px; }
+button[aria-label=Close] { font-size:22px; padding:0 7px; }
+label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; padding:4px; }
+input[type=checkbox] { width:15px; height:15px; accent-color:#365f28; }
+input:not([type=checkbox]) { flex:1 1 190px; min-width:0; height:30px; background:#fffdf6; border:1px solid #ab884d; border-radius:3px; padding:4px 8px; font:13px monospace; }
+:focus-visible { outline:2px solid #905814; outline-offset:2px; }
+header :focus-visible { outline-color:#fff; }
+.invite { margin:0 14px 8px; border:1px solid #c8a05d; padding:9px 12px; background:#faeac0; }
+.invite .controls { padding:6px 0 0; }
+.summary { background:#ecd7a5; border-block:1px solid #c09b5f; font-weight:bold; }
+.summary strong { font:bold 19px Georgia,serif; }
+.summary span { margin-left:auto; }
+.scouts { padding-block:6px; gap:5px 16px; }
+.scroll { overflow:auto; max-height:46vh; margin-bottom:5px; }
+table { width:100%; text-align:left; border-spacing:0; white-space:nowrap; }
+thead { position:sticky; top:0; background:#5b4120; color:#fff9e6; }
+th,td { text-align:left; padding:5px 11px; }
+tbody th { background:#ead4a2; }
+tbody small { color:#674919; }
+tbody tr:nth-child(even) { background:#fffaf0; }
+tbody tr:has(td):hover { background:#f6e5bb; }
+strong { color:#305728; }
+.old,[role=alert] { color:#922e16; font-weight:bold; }
+footer { border-top:1px solid #d5b87b; padding:7px 14px; font-size:12px; color:#62481e; background:#f7eac8; }
